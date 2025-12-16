@@ -1,0 +1,630 @@
+{
+  "name": "APL_4997346",
+  "type": "folder",
+  "meta": {
+    "createdBy": "Admin",
+    "createdAt": "2025-09-03T13:41:20.911444Z",
+    "updatedBy": null,
+    "updatedAt": null,
+    "accessLevel": null,
+    "description": null,
+    "status": null,
+    "version": 0
+  },
+  "children": [
+    {
+      "name": "Master Client Document",
+      "type": "folder",
+      "meta": { "createdBy": "Admin" },
+      "children": [
+        {
+          "name": "Apprisal Memo & Backup [till Rating]",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+        {
+          "name": "Documentation, Security & Legal Vetting",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        }
+      ],
+      "fileDetails": null
+    },
+    {
+      "name": "2025-26",
+      "type": "folder",
+      "meta": {
+        "createdBy": "Admin",
+        "createdAt": "2025-09-03T13:41:20.998788Z",
+        "updatedBy": null,
+        "updatedAt": null,
+        "accessLevel": null,
+        "description": null,
+        "status": null,
+        "version": 0
+      },
+      "children": [
+        {
+          "name": "Customer Master Info",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+        {
+          "name": "NCC Documents",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+        {
+          "name": "ACReS Approvals",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Documentation, Security & Legal Vetting",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        },
+        {
+          "name": "Limit Release Note",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "Disbursment Note",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+        {
+          "name": "Any Other Approvals",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "Limit Release Note",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Disbursment Note",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Sanction of Working Capital Facilities",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "Apprisal Memo & Backup [till Rating]",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Documentation, Security & Legal Vetting",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Limit Release Note",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Disbursment Note",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            },
+            {
+              "name": "Any Other Approvals",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Sanction of Rupee Term Loan/ECB Facilities",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "RTL-1 sanction",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Apprisal Memo & Backup [till Rating]",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Documentation, Security & Legal Vetting",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Disbursement Notes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [
+                    {
+                      "name": "TL A/c 1",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TL A/c 2",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TL A/c 3",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    }
+                  ],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Any other TL approvals",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            },
+            {
+              "name": "RTL-2 sanction",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Apprisal Memo & Backup [till Rating]",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Documentation, Security & Legal Vetting",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Disbursement Notes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [
+                    {
+                      "name": "TL A/c 4",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TL A/c",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    }
+                  ],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Any other TL approvals",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Sanction of Project Term Loan Facilities",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "TL-1 sanction",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Apprisal Memo & Backup [till Rating]",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Documentation, Security & Legal Vetting",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                },
+                {
+                  "name": "Disbursement Notes",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [
+                    {
+                      "name": "TL A/c 1",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TL A/c 2",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TL A/c 3",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    }
+                  ],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Renewal of WC [Enhancement, Reduction, Run-off] & review TL Facilities",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "Apprisal Memo & Backup [till Rating]",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Credit Committee_Sanction/Renewal/Review Memo_Minutes",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Documentation, Security & Legal Vetting",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Any other WC/TL approvals",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Limit Release Note",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "Disbursment Note",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Monitoring",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "Any Third Party Reports",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [
+                {
+                  "name": "MIS",
+                  "type": "folder",
+                  "meta": { "createdBy": "Admin" },
+                  "children": [
+                    {
+                      "name": "Stock statement",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "DP statement",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Receivable statement",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Bank A/c statement",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "ASM Report",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "BG Audit",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Stock Audit",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "LIE",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "CA Certificate",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "TEV",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Consortium Minutes",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "SMA reporting",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "CRILC reports",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Credit Information from other Banks",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Exchange of Information",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    },
+                    {
+                      "name": "Balance confirmation",
+                      "type": "folder",
+                      "meta": { "createdBy": "Admin" },
+                      "children": [],
+                      "fileDetails": null
+                    }
+                  ],
+                  "fileDetails": null
+                }
+              ],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Internal Bank Reports",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [
+            {
+              "name": "LRMC",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Credit Audit",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Legal Audit",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Case specific Internal Auditor report",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Any specific RBI Report",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            },
+            {
+              "name": "Any Special Audit",
+              "type": "folder",
+              "meta": { "createdBy": "Admin" },
+              "children": [],
+              "fileDetails": null
+            }
+          ],
+          "fileDetails": null
+        },
+
+        {
+          "name": "Any Other Communications",
+          "type": "folder",
+          "meta": { "createdBy": "Admin" },
+          "children": [],
+          "fileDetails": null
+        }
+      ],
+      "fileDetails": null
+    }
+  ],
+  "fileDetails": null
+}

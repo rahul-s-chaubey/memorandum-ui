@@ -1,0 +1,318 @@
+:root {
+    --cm-red: #e21c34;
+    --cm-red-dark: #500b28;
+    --cm-bg: #f3f4f6;
+    --cm-text-main: #111827;
+    --cm-text-muted: #6b7280;
+    --cm-border-soft: #e5e7eb;
+    --cm-radius-lg: 28px;
+}
+
+/* full viewport */
+.cm-login-root {
+    min-height: 100vh;
+    width: 100vw;
+    /* pehle jo padding: 24px tha, hata do */
+    padding: 0;
+    margin: 0;
+
+    background: var(--cm-bg);
+    /* ya white rakhna ho to #fff */
+    display: flex;
+}
+
+/* outer shell card */
+.cm-login-shell {
+    width: 100%;
+    max-width: none;
+    /* remove 1080px constraint */
+    min-height: 100vh;
+    /* full height */
+    background: #ffffff;
+    border-radius: 0;
+    /* corners straight */
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+
+    /* card shadow remove so it feels like full page */
+    box-shadow: none;
+    overflow: hidden;
+}
+
+/* LEFT PANEL – gradient red like reference blue block */
+.cm-login-left {
+    background: linear-gradient(135deg, var(--cm-red), var(--cm-red-dark));
+    color: #fef2f2;
+    position: relative;
+}
+
+.cm-login-left-inner {
+    height: 100%;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* logo row */
+.cm-login-left-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cm-login-left-logo {
+    height: 34px;
+    width: auto;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 4px 6px;
+    object-fit: contain;
+}
+
+.cm-login-left-app-name {
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.9;
+}
+
+/* simple abstract “clipboard + pencil” placeholder */
+.cm-login-illustration-placeholder {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.cm-login-clipboard {
+    /* width: 170px; */
+    height: 210px;
+    border-radius: 24px;
+    background: rgba(248, 250, 252, 0.16);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.4);
+    position: relative;
+}
+
+.cm-login-clipboard::before,
+.cm-login-clipboard::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.12);
+}
+
+.cm-login-clipboard::before {
+    top: 26px;
+}
+
+.cm-login-clipboard::after {
+    top: 46px;
+}
+
+.cm-login-pencil {
+    /* width: 115px; */
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(248, 250, 252, 0.7);
+    position: absolute;
+    bottom: 26px;
+    left: 55%;
+    transform: translateX(-50%) rotate(-10deg);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.3);
+}
+
+/* left text */
+.cm-login-left-text h1 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+}
+
+.cm-login-left-text p {
+    margin: 0;
+    font-size: 0.9rem;
+    max-width: 280px;
+    color: #fee2e2;
+}
+
+/* little dots */
+.cm-login-dots {
+    margin-top: 14px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.cm-login-dots .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(248, 250, 252, 0.4);
+}
+
+.cm-login-dots .dot.active {
+    width: 16px;
+    border-radius: 999px;
+    background: #ffffff;
+}
+
+/* RIGHT PANEL – form */
+.cm-login-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+}
+
+.cm-login-form-wrapper {
+    width: 100%;
+    max-width: 360px;
+}
+
+.cm-login-header h2 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    color: var(--cm-text-main);
+}
+
+.cm-login-caption {
+    margin: 0 0 18px;
+    font-size: 0.85rem;
+    color: var(--cm-text-muted);
+}
+
+/* form fields */
+.cm-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cm-login-field label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--cm-text-muted);
+    margin-bottom: 4px;
+}
+
+.cm-login-input-wrap {
+    position: relative;
+}
+
+.cm-login-input-wrap input {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid var(--cm-border-soft);
+    padding: 8px 34px 8px 12px;
+    font-size: 0.9rem;
+    background: #f9fafb;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out,
+        background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.cm-login-input-wrap input:focus {
+    outline: none;
+    border-color: var(--cm-red);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(226, 28, 52, 0.18);
+    transform: translateY(-1px);
+}
+
+.cm-login-input-icon {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9rem;
+    opacity: 0.55;
+}
+
+/* remember / forgot row */
+.cm-login-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.cm-login-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--cm-text-muted);
+}
+
+.cm-login-remember input {
+    width: 14px;
+    height: 14px;
+}
+
+.cm-login-link-btn {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--cm-red);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.cm-login-link-btn:hover {
+    text-decoration: underline;
+}
+
+/* submit button */
+.cm-login-submit {
+    margin-top: 10px;
+    width: 100%;
+    border-radius: 999px;
+    border: none;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--cm-red);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 12px 32px rgba(226, 28, 52, 0.45);
+    transition: transform 150ms ease-out, box-shadow 150ms ease-out,
+        background-color 150ms ease-out;
+}
+
+.cm-login-submit:hover:not(:disabled) {
+    background: #c0172b;
+    transform: translateY(-1px);
+    box-shadow: 0 18px 40px rgba(226, 28, 52, 0.5);
+}
+
+.cm-login-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* responsive: stack columns on small screens */
+@media (max-width: 900px) {
+    .cm-login-shell {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cm-login-left {
+        display: none;
+        /* mobile pe sirf clean form */
+    }
+
+    .cm-login-right {
+        padding: 24px;
+    }
+}

@@ -1,0 +1,284 @@
+/* ===== MEMORANDUM MODAL ===== */
+
+.cm-memo-modal-body {
+    padding: 16px 24px 16px;
+    flex: 1;
+    /* header/footer ke baad bacha sab yahi lega */
+    overflow-y: auto;
+    /* <-- yaha scroll aayega */
+    padding-bottom: 28px;
+    /* taaki last field footer ke neeche hide na ho */
+}
+
+.cm-memo-modal-field textarea {
+    border-radius: 16px;
+    min-height: 56px;
+    /* bohot bada default nahi */
+    max-height: 140px;
+    /* usse zyada ho to textarea ke andar scroll */
+    resize: vertical;
+}
+
+.cm-memo-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 900;
+    /* FAB se thoda kam, lekin page se upar */
+}
+
+.cm-memo-modal-shell {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.45),
+        0 0 0 1px rgba(15, 23, 42, 0.08);
+    width: min(1080px, 96vw);
+
+    max-height: 90vh;
+    /* modal kabhi screen se bada nahi hoga */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.cm-memo-modal-shell form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /* header ke baad poora space form ko */
+    min-height: 0;
+    /* scroll calculation ke liye important */
+}
+
+/* header */
+
+.cm-memo-modal-header {
+    padding: 14px 24px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.cm-memo-modal-title {
+    font-size: 0.9rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.cm-memo-modal-subtitle {
+    font-size: 0.78rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+.cm-memo-modal-window-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cm-memo-modal-icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f3f4f6;
+    color: #4b5563;
+    transition: background 150ms ease-out, transform 150ms ease-out;
+}
+
+.cm-memo-modal-icon-btn--minimize:hover {
+    background: #e5e7eb;
+    transform: translateY(-1px);
+}
+
+.cm-memo-modal-icon-btn--close {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.cm-memo-modal-icon-btn--close:hover {
+    background: #fecaca;
+    transform: translateY(-1px);
+}
+
+/* body – yaha scroll hoga, footer fixed rahega */
+
+.cm-memo-modal-body {
+    padding: 16px 24px 16px;
+    flex: 1;
+    /* header/footer ke beech ka pura space */
+    overflow-y: auto;
+    /* yahi scroll karega */
+    padding-bottom: 28px;
+    /* last field footer se takra na jaaye */
+}
+
+.cm-memo-modal-footer {
+    padding: 12px 24px 14px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+    /* footer compress nahi hoga */
+    background: #ffffff;
+}
+
+.cm-memo-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+}
+
+.cm-memo-modal-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.cm-memo-modal-field--full {
+    grid-column: 1 / -1;
+}
+
+.cm-memo-modal-field label {
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.cm-memo-modal-field input,
+.cm-memo-modal-field select,
+.cm-memo-modal-field textarea {
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    font-size: 0.9rem;
+    padding: 8px 12px;
+}
+
+.cm-memo-modal-field textarea {
+    border-radius: 16px;
+    min-height: 64px;
+    resize: vertical;
+}
+
+/* footer – hamesha visible */
+
+.cm-memo-modal-body {
+    padding: 16px 24px 16px;
+    flex: 1;
+    /* header/footer ke baad bacha sab yahi lega */
+    overflow-y: auto;
+    /* <-- yaha scroll aayega */
+    padding-bottom: 28px;
+    /* taaki last field footer ke neeche hide na ho */
+}
+
+.cm-memo-modal-btn {
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background 150ms ease-out,
+        color 150ms ease-out,
+        transform 150ms ease-out,
+        box-shadow 150ms ease-out;
+}
+
+.cm-memo-modal-btn--ghost {
+    background: transparent;
+    color: #6b7280;
+}
+
+.cm-memo-modal-btn--ghost:hover {
+    background: #f3f4f6;
+}
+
+.cm-memo-modal-btn--secondary {
+    background: #f3f4f6;
+    color: #111827;
+}
+
+.cm-memo-modal-btn--secondary:hover {
+    background: #e5e7eb;
+}
+
+.cm-memo-modal-btn--primary {
+    background: #e21c34;
+    color: #ffffff;
+    box-shadow: 0 10px 25px rgba(220, 38, 38, 0.45);
+}
+
+.cm-memo-modal-btn--primary:hover:not(:disabled) {
+    background: #b91c1c;
+    transform: translateY(-1px);
+}
+
+.cm-memo-modal-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* responsive – mobile pe single column */
+
+@media (max-width: 768px) {
+    .cm-memo-modal-shell {
+        width: 96vw;
+        max-height: 90vh;
+    }
+
+    .cm-memo-modal-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== MINIMIZED MEMO DOCK ===== */
+
+.cm-memo-docked {
+    position: fixed;
+    bottom: 18px;
+    /* left inline style se aa raha hai */
+    z-index: 950;
+    background: #111827;
+    color: #f9fafb;
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.45);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: grab;
+    user-select: none;
+}
+
+.cm-memo-docked:active {
+    cursor: grabbing;
+}
+
+.cm-memo-docked-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.cm-memo-docked-hint {
+    font-size: 0.7rem;
+    color: #9ca3af;
+}

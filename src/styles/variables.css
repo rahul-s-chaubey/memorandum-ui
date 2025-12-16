@@ -1,0 +1,23 @@
+:root {
+    /* Backgrounds */
+    --bg-body: #f5f5f7;
+    --bg-card: #ffffff;
+
+    /* Text */
+    --text-main: #111827;
+    --text-muted: #6b7280;
+    --text-light: #f9fafb;
+
+    /* Your red theme */
+    --primary-red: #c5372a;
+    --primary-red-hover: #b13025;
+    --primary-red-disabled: rgba(197, 55, 42, 0.45);
+
+    /* Others */
+    --border-soft: #e5e7eb;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+    --shadow-soft: 0 18px 42px rgba(15, 23, 42, 0.15);
+
+    --transition-fast: 150ms ease-out;
+}

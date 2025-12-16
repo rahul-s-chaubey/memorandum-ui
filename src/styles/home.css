@@ -1,0 +1,589 @@
+:root {
+    --cm-red: #e21c34;
+    --cm-red-dark: #500b28;
+}
+
+/* ========= PAGE LAYOUT ========= */
+
+.cm-home-page {
+    min-height: 100vh;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== TOP HEADER (sleek) ===== */
+
+.cm-home-header {
+    /* background: linear-gradient(135deg, var(--cm-red), var(--cm-red-dark));
+    color: #ffffff; */
+    background-color: white;
+    color: var(--cm-red-dark);
+    padding: 6px 32px 12px;
+    /* thin bar + little padding below */
+}
+
+.cm-home-header-inner {
+    max-width: 1200px;
+    /* margin: 0 auto; */
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.cm-home-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* smaller logo so header looks light */
+.cm-home-header-logo {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+/* logo + text stay on one line (wrap only on very small screens) */
+.cm-home-header-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+/* "IDBI Bank · Internal Portal" */
+.cm-home-header-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.9;
+}
+
+/* Application name */
+.cm-home-header-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Main content under header */
+.cm-home-main {
+    /* max-width: 1200px; */
+    /* margin: 12px auto 32px; */
+    padding: 0 32px 32px;
+    background-color: #ffffff;
+}
+
+/* gradient heading (if used) */
+.cm-login-app-title-h1 {
+    line-height: 1.2;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, var(--cm-red), var(--cm-red-dark));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ===== Generic white cards / panels ===== */
+
+.cm-home-panel {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    margin-top: 1rem;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+    /* border: 1px solid rgba(148, 163, 184, 0.35); */
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+}
+
+/* Old helper panels – keep for future use */
+.cm-home-cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.cm-home-card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+.cm-home-card-label {
+    font-size: 0.8rem;
+    color: var(--cm-text-muted);
+    margin: 0 0 6px;
+}
+
+.cm-home-card-value {
+    font-size: 1.7rem;
+    margin: 0 0 4px;
+}
+
+.cm-home-card-meta {
+    font-size: 0.78rem;
+    color: var(--cm-text-muted);
+    margin: 0;
+}
+
+/* ========= FILTER CARD (CARD 1) ========= */
+
+.cm-filter-card {
+    /* uses .cm-home-panel base */
+}
+
+.cm-filter-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.cm-filter-title {
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.cm-filter-subtitle {
+    font-size: 0.8rem;
+    color: #9ca3af;
+}
+
+.cm-filter-reset {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: #f3f4f6;
+    color: #4b5563;
+    transition:
+        background-color 160ms ease-out,
+        color 160ms ease-out,
+        box-shadow 160ms ease-out;
+}
+
+.cm-filter-reset:hover {
+    background: #e5e7eb;
+    color: #111827;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+}
+
+.cm-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin-top: 4px;
+}
+
+.cm-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cm-filter-field label {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9ca3af;
+}
+
+.cm-filter-field select,
+.cm-filter-field input[type="text"],
+.cm-filter-field input[type="date"] {
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    color: #111827;
+    background: #f9fafb;
+    outline: none;
+    transition:
+        border-color 140ms ease-out,
+        box-shadow 140ms ease-out,
+        background-color 140ms ease-out;
+}
+
+.cm-filter-field select:focus,
+.cm-filter-field input[type="text"]:focus,
+.cm-filter-field input[type="date"]:focus {
+    border-color: var(--cm-red);
+    box-shadow: 0 0 0 1px rgba(226, 28, 52, 0.35);
+    background: #ffffff;
+}
+
+/* ========= MEMO FORM CARD (if used later) ========= */
+
+.cm-memo-form-card {
+    margin-bottom: 20px;
+}
+
+.cm-memo-form {
+    margin-top: 12px;
+}
+
+.cm-memo-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+
+.cm-memo-form-field label {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--cm-text-muted);
+    margin-bottom: 6px;
+}
+
+.cm-memo-form-field input,
+.cm-memo-form-field select,
+.cm-memo-form-field textarea {
+    width: 100%;
+    border-radius: 999px;
+    border: 1px solid var(--cm-border-soft);
+    background: #f9fafb;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    transition:
+        border-color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        background-color 150ms ease-out,
+        transform 150ms ease-out;
+}
+
+.cm-memo-form-field textarea {
+    border-radius: 16px;
+    resize: vertical;
+}
+
+.cm-memo-form-field input:focus,
+.cm-memo-form-field select:focus,
+.cm-memo-form-field textarea:focus {
+    outline: none;
+    border-color: var(--cm-red);
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(197, 55, 42, 0.18);
+    transform: translateY(-1px);
+}
+
+.cm-memo-form-field--full {
+    grid-column: 1 / -1;
+}
+
+.cm-memo-form-actions {
+    margin-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.cm-memo-primary-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    background: var(--cm-red);
+    color: #ffffff;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cm-memo-primary-btn:hover:not(:disabled) {
+    background: var(--cm-red-dark);
+}
+
+.cm-memo-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* collapse header inside form card (if you re-enable) */
+
+.cm-memo-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cm-memo-collapse-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: rgba(15, 23, 42, 0.04);
+    color: #4b5563;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        transform 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.cm-memo-collapse-btn:hover {
+    background: rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+}
+
+.cm-memo-collapse-chevron {
+    display: inline-block;
+    font-size: 0.7rem;
+    transition: transform 180ms ease-out;
+}
+
+.cm-memo-collapse-btn--collapsed .cm-memo-collapse-chevron {
+    transform: rotate(180deg);
+}
+
+.cm-memo-form-collapse {
+    overflow: hidden;
+    max-height: 900px;
+    opacity: 1;
+    transition:
+        max-height 220ms ease-out,
+        opacity 160ms ease-out,
+        margin-top 160ms ease-out;
+    margin-top: 10px;
+}
+
+.cm-memo-form-collapse--collapsed {
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+}
+
+/* ========= TABLE CARD (CARD 2) ========= */
+
+.cm-memo-table-card {
+    /* uses .cm-home-panel base */
+}
+
+.cm-memo-table-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.cm-memo-table-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4b5563;
+}
+
+/* Tabs at the right side */
+.cm-memo-tabs {
+    display: inline-flex;
+    align-items: center;
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.cm-memo-tab {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        color 150ms ease-out,
+        box-shadow 150ms ease-out,
+        transform 150ms ease-out;
+}
+
+.cm-memo-tab--active {
+    background: var(--cm-red);
+    color: #ffffff;
+    box-shadow: 0 10px 25px rgba(226, 28, 52, 0.4);
+    transform: translateY(-1px);
+}
+
+/* table wrapper scroll */
+.cm-memo-table-wrapper {
+    margin-top: 8px;
+    overflow-x: auto;
+}
+
+.cm-memo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.cm-memo-table thead th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.cm-memo-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #374151;
+}
+
+.cm-memo-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+.cm-memo-empty-row {
+    text-align: center;
+    padding: 18px 10px;
+    color: #9ca3af;
+    font-size: 0.8rem;
+}
+
+.cm-memo-table-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    background: rgba(80, 11, 40, 0.06);
+    color: var(--cm-red-dark);
+    transition:
+        background-color 140ms ease-out,
+        box-shadow 140ms ease-out,
+        transform 140ms ease-out;
+}
+
+.cm-memo-table-btn:hover {
+    background: rgba(226, 28, 52, 0.12);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
+    transform: translateY(-1px);
+}
+
+/* ========= RESPONSIVE ========= */
+
+@media (max-width: 1024px) {
+    .cm-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .cm-home-header {
+        padding: 6px 16px 10px;
+    }
+
+    .cm-home-header-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cm-home-main {
+        margin: 10px auto 24px;
+        padding: 0 16px 24px;
+    }
+
+    .cm-home-header-title {
+        white-space: normal;
+        /* allow wrap on phones */
+    }
+
+    .cm-memo-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cm-memo-table-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 640px) {
+    .cm-filter-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+.cm-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cm-filter-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: var(--cm-red);
+    color: white;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cm-filter-btn:hover {
+    background: var(--cm-red-dark);
+}
+
+.cm-filter-collapse-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cm-filter-collapse-btn:hover {
+    background: #d1d5db;
+}
+
+/* collapse animation */
+.cm-filter-grid--collapsed {
+    max-height: 0 !important;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 240ms ease, opacity 200ms ease;
+}

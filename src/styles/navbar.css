@@ -1,0 +1,199 @@
+/* ========== FLOATING ACTION NAV – TOP RIGHT ========== */
+
+.cm-fab-nav-root {
+    position: fixed;
+    top: 10px;
+    right: 32px;
+    z-index: 999;
+}
+
+/* Fan-out container anchored on main FAB center */
+.cm-fab-actions {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    pointer-events: none;
+    /* disabled until open */
+}
+
+/* Each small action bubble */
+.cm-fab-action-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.4);
+    /* start on top of FAB, small */
+    opacity: 0;
+    pointer-events: none;
+
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    background: #ffffff;
+    /* box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25); */
+    box-shadow: 0 10px 25px rgba(226, 28, 52, 0.4);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    transition:
+        transform 220ms ease-out,
+        opacity 180ms ease-out,
+        background-color 160ms ease-out,
+        box-shadow 160ms ease-out,
+        color 160ms ease-out;
+}
+
+/* When menu open → move to radial positions (bottom-left quadrant) */
+.cm-fab-actions--open .cm-fab-action-btn {
+    outline: 2px solid #e21c34;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(calc(-50% + var(--fab-x)),
+            calc(-50% + var(--fab-y))) scale(1);
+}
+
+/* Active route subtle ring */
+.cm-fab-action-btn--active {
+    outline: 2px solid #e21c34;
+}
+
+/* ==== ICON + LABEL (react-icons friendly) ==== */
+
+.cm-fab-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* react-icons <Icon /> size control */
+.cm-fab-action-icon svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 160ms ease-out;
+}
+
+/* Label bubble on the left (shows on hover) */
+.cm-fab-action-label {
+    position: absolute;
+    right: 110%;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    background: rgba(17, 24, 39, 0.9);
+    color: #f9fafb;
+    padding: 4px 8px;
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateX(4px);
+    pointer-events: none;
+    transition:
+        opacity 160ms ease-out,
+        transform 160ms ease-out;
+}
+
+/* ===== HOVER EFFECT: zoom + color change ===== */
+
+.cm-fab-actions--open .cm-fab-action-btn:hover {
+    background: var(--cm-red, #e21c34);
+    color: #ffffff;
+    box-shadow: 0 16px 35px rgba(80, 11, 40, 0.45);
+
+    /* keep same position, just scale up slightly */
+    transform: translate(calc(-50% + var(--fab-x)),
+            calc(-50% + var(--fab-y))) scale(1.12);
+}
+
+.cm-fab-actions--open .cm-fab-action-btn:hover .cm-fab-action-icon svg {
+    transform: scale(1.08);
+}
+
+.cm-fab-action-btn:hover .cm-fab-action-label {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* ========== MAIN FAB – HAMBURGER BUTTON ========== */
+
+.cm-fab-main-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    border: none;
+    background: var(--cm-red-dark, #500b28);
+    color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
+    position: relative;
+
+    transition:
+        background-color 160ms ease-out,
+        transform 160ms ease-out,
+        box-shadow 160ms ease-out;
+}
+
+.cm-fab-main-btn:hover {
+    background: var(--cm-red, #e21c34);
+    transform: translateY(-1px);
+    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.4);
+}
+
+/* HAMBURGER → morphs into X on open */
+.cm-fab-main-burger {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 999px;
+    transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.cm-fab-main-burger::before,
+.cm-fab-main-burger::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #ffffff;
+    border-radius: 999px;
+    transition: transform 200ms ease, top 200ms ease, opacity 200ms ease;
+}
+
+.cm-fab-main-burger::before {
+    top: -6px;
+}
+
+.cm-fab-main-burger::after {
+    top: 6px;
+}
+
+/* when menu is open → X */
+.cm-fab-main-btn--open .cm-fab-main-burger {
+    transform: rotate(45deg);
+}
+
+.cm-fab-main-btn--open .cm-fab-main-burger::before {
+    opacity: 0;
+}
+
+.cm-fab-main-btn--open .cm-fab-main-burger::after {
+    top: 0;
+    transform: rotate(-90deg);
+}
+
+/* ========== MOBILE TWEAKS ========== */
+
+@media (max-width: 768px) {
+    .cm-fab-nav-root {
+        top: 10px;
+        right: 20px;
+    }
+}
