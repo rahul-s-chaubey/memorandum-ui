@@ -1,7 +1,12 @@
 // src/pages/MastersPage.jsx
 import React, { useState, useMemo, useEffect } from "react";
 import MainLayout from "../components/MainLayout";
-import "../styles/master.css"; // ya home.css mein merge kar sakte ho
+import "../styles/master.css";
+import axios from "axios";
+
+// NOTE: Agar tumhara context-path /memorandum hai to yeh sahi hai.
+// Agar context-path nahi hai to isko "http://localhost:8077/api/committees" kar dena.
+const API_BASE_URL = "http://localhost:8077/api/committees";
 
 // ----- helpers -----
 const EMPTY_COMMITTEE = {
@@ -9,7 +14,7 @@ const EMPTY_COMMITTEE = {
     committeeCode: "",
     committeeName: "",
     description: "",
-    status: "Active",
+    status: "Active", // Active | Inactive (maps to isActive true/false)
 };
 
 const EMPTY_DEPARTMENT = {
@@ -26,20 +31,19 @@ const CommitteeModal = ({
     data,
     onClose,
     onSave,   // for ADD
-    onUpdate, // for EDIT from VIEW
-    onDelete,
+    onUpdate, // for UPDATE
+    onDelete, // for DELETE
 }) => {
     const [form, setForm] = useState(EMPTY_COMMITTEE);
-    const [isEditing, setIsEditing] = useState(mode === "ADD");
 
+    // When modal opens or mode/data change, hydrate form
     useEffect(() => {
         if (!open) return;
+
         if (mode === "ADD") {
             setForm(EMPTY_COMMITTEE);
-            setIsEditing(true);
         } else {
             setForm(data || EMPTY_COMMITTEE);
-            setIsEditing(false);
         }
     }, [open, mode, data]);
 
@@ -50,21 +54,16 @@ const CommitteeModal = ({
         setForm((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleSave = () => {
+    const handlePrimaryClick = () => {
         if (mode === "ADD") {
             onSave && onSave(form);
-        } else if (isEditing) {
-            onUpdate && onUpdate(form);
         } else {
-            // first click on Edit just toggles to edit mode
-            setIsEditing(true);
+            onUpdate && onUpdate(form);
         }
     };
 
     const handleDelete = () => {
-        if (form.id && onDelete) {
-            onDelete(form.id);
-        }
+        onDelete && onDelete(form);
     };
 
     const canSave =
@@ -72,8 +71,7 @@ const CommitteeModal = ({
         form.committeeName.trim() !== "" &&
         form.status.trim() !== "";
 
-    const primaryLabel =
-        mode === "ADD" ? "Save" : isEditing ? "Update" : "Edit";
+    const primaryLabel = mode === "ADD" ? "Save" : "Update";
 
     return (
         <div className="cm-master-modal-backdrop">
@@ -108,7 +106,6 @@ const CommitteeModal = ({
                                 type="text"
                                 value={form.committeeCode}
                                 onChange={handleChange}
-                                disabled={!isEditing && mode === "VIEW"}
                                 placeholder="e.g. ALCO, CC, ITSC"
                             />
                         </div>
@@ -121,7 +118,6 @@ const CommitteeModal = ({
                                 type="text"
                                 value={form.committeeName}
                                 onChange={handleChange}
-                                disabled={!isEditing && mode === "VIEW"}
                                 placeholder="e.g. Asset Liability Committee"
                             />
                         </div>
@@ -133,7 +129,6 @@ const CommitteeModal = ({
                                 name="status"
                                 value={form.status}
                                 onChange={handleChange}
-                                disabled={!isEditing && mode === "VIEW"}
                             >
                                 <option value="Active">Active</option>
                                 <option value="Inactive">Inactive</option>
@@ -147,7 +142,6 @@ const CommitteeModal = ({
                                 name="description"
                                 value={form.description || ""}
                                 onChange={handleChange}
-                                disabled={!isEditing && mode === "VIEW"}
                                 placeholder="Optional notes or description…"
                             />
                         </div>
@@ -176,7 +170,7 @@ const CommitteeModal = ({
                         <button
                             type="button"
                             className="cm-master-btn cm-master-btn--primary"
-                            onClick={handleSave}
+                            onClick={handlePrimaryClick}
                             disabled={!canSave}
                         >
                             {primaryLabel}
@@ -188,7 +182,7 @@ const CommitteeModal = ({
     );
 };
 
-// ----- Department Modal -----
+// ----- Department Modal (still local only) -----
 const DepartmentModal = ({
     open,
     mode, // "ADD" | "VIEW"
@@ -348,24 +342,10 @@ const DepartmentModal = ({
 const MastersPage = () => {
     const [activeTab, setActiveTab] = useState("COMMITTEE"); // COMMITTEE | DEPARTMENT
 
-    // temporary dummy data – later replace with API
-    const [committees, setCommittees] = useState([
-        {
-            id: 1,
-            committeeCode: "ALCO",
-            committeeName: "Asset Liability Committee",
-            description: "Reviews asset-liability gaps and pricing.",
-            status: "Active",
-        },
-        {
-            id: 2,
-            committeeCode: "CC",
-            committeeName: "Credit Committee",
-            description: "Approves large credit proposals.",
-            status: "Active",
-        },
-    ]);
+    // Committees now come from DB
+    const [committees, setCommittees] = useState([]);
 
+    // Departments abhi bhi dummy
     const [departments, setDepartments] = useState([
         {
             id: 1,
@@ -381,7 +361,6 @@ const MastersPage = () => {
         },
     ]);
 
-    // Filters (per tab)
     const [committeeFilters, setCommitteeFilters] = useState({
         code: "",
         name: "",
@@ -394,15 +373,78 @@ const MastersPage = () => {
         status: "ALL",
     });
 
-    // Modal state – committee
     const [showCommitteeModal, setShowCommitteeModal] = useState(false);
     const [committeeModalMode, setCommitteeModalMode] = useState("ADD");
     const [selectedCommittee, setSelectedCommittee] = useState(null);
 
-    // Modal state – department
     const [showDepartmentModal, setShowDepartmentModal] = useState(false);
     const [departmentModalMode, setDepartmentModalMode] = useState("ADD");
     const [selectedDepartment, setSelectedDepartment] = useState(null);
+
+    const [loadingCommittees, setLoadingCommittees] = useState(false);
+    const [committeeError, setCommitteeError] = useState("");
+
+    // ---- API: fetch committees from /criteria/list ----
+    const fetchCommittees = async (applyFilters = false) => {
+        try {
+            setLoadingCommittees(true);
+            setCommitteeError("");
+
+            let payload = null;
+            if (applyFilters) {
+                const filterPayload = {};
+
+                // Map filters -> SearchFilterDTO fields
+                if (committeeFilters.name.trim()) {
+                    filterPayload.committeeName =
+                        committeeFilters.name.trim();
+                }
+
+                // Status (ALL / Active / Inactive)
+                if (committeeFilters.status !== "ALL") {
+                    // Backend SearchFilterDTO has 'status' (String)
+                    filterPayload.status = committeeFilters.status;
+                }
+
+                // committeeCode ke liye abhi SearchFilterDTO mein field nahi hai,
+                // isliye backend filter nahi kar payega. Jab field add ho,
+                // yahan map kar dena.
+
+                payload =
+                    Object.keys(filterPayload).length > 0
+                        ? filterPayload
+                        : null;
+            }
+
+            const response = await axios.post(
+                `${API_BASE_URL}/criteria/list`,
+                payload || {}
+            );
+
+            const list = response.data || [];
+
+            // Map backend DTO -> UI row
+            const mapped = list.map((item) => ({
+                id: item.committeeId,
+                committeeCode: item.committeeCode || "", // if not present, will be ""
+                committeeName: item.committeeName || "",
+                description: item.description || "",
+                status: item.isActive === false ? "Inactive" : "Active",
+            }));
+
+            setCommittees(mapped);
+        } catch (err) {
+            console.error("Error fetching committees:", err);
+            setCommitteeError("Unable to load committee list.");
+        } finally {
+            setLoadingCommittees(false);
+        }
+    };
+
+    // initial load
+    useEffect(() => {
+        fetchCommittees(false);
+    }, []);
 
     // filtered views
     const filteredCommittees = useMemo(() => {
@@ -461,10 +503,10 @@ const MastersPage = () => {
         });
     }, [departments, departmentFilters]);
 
-    // collapse state for the whole card
     const [filtersCollapsed, setFiltersCollapsed] = useState(false);
 
-    // Handlers - committees
+    // ---------------- COMMITTEE handlers (with API) ----------------
+
     const handleCommitteeAddClick = () => {
         setCommitteeModalMode("ADD");
         setSelectedCommittee(null);
@@ -477,30 +519,67 @@ const MastersPage = () => {
         setShowCommitteeModal(true);
     };
 
-    const handleCommitteeSave = (form) => {
-        setCommittees((prev) => [
-            ...prev,
-            {
-                ...form,
-                id: Date.now(),
-            },
-        ]);
-        setShowCommitteeModal(false);
+    // CREATE
+    const handleCommitteeSave = async (form) => {
+        try {
+            const payload = {
+                committeeName: form.committeeName,
+                createdBy: "E000000", // TODO: logged-in EIN
+                isActive: form.status !== "Inactive",
+            };
+
+            await axios.post(`${API_BASE_URL}/record`, payload);
+
+            await fetchCommittees(true);
+            setShowCommitteeModal(false);
+        } catch (err) {
+            console.error("Error saving committee:", err);
+            alert("Error saving committee");
+        }
     };
 
-    const handleCommitteeUpdate = (form) => {
-        setCommittees((prev) =>
-            prev.map((c) => (c.id === form.id ? { ...c, ...form } : c)),
-        );
-        setShowCommitteeModal(false);
+    // UPDATE
+    const handleCommitteeUpdate = async (form) => {
+        try {
+            const payload = {
+                committeeId: form.id,
+                committeeName: form.committeeName,
+                isActive: form.status !== "Inactive",
+                updatedBy: "E000000", // TODO: logged-in EIN
+            };
+
+            await axios.post(`${API_BASE_URL}/record/state`, payload);
+
+            await fetchCommittees(true);
+            setShowCommitteeModal(false);
+        } catch (err) {
+            console.error("Error updating committee:", err);
+            alert("Error updating committee");
+        }
     };
 
-    const handleCommitteeDelete = (id) => {
-        setCommittees((prev) => prev.filter((c) => c.id !== id));
-        setShowCommitteeModal(false);
+    // DELETE (soft delete: isActive = false)
+    const handleCommitteeDelete = async (form) => {
+        try {
+            const payload = {
+                committeeId: form.id,
+                committeeName: form.committeeName,
+                isActive: false,
+                updatedBy: "E000000", // TODO: logged-in EIN
+            };
+
+            await axios.post(`${API_BASE_URL}/record/state`, payload);
+
+            await fetchCommittees(true);
+            setShowCommitteeModal(false);
+        } catch (err) {
+            console.error("Error deleting committee:", err);
+            alert("Error deleting committee");
+        }
     };
 
-    // Handlers - departments
+    // ---------------- DEPARTMENT handlers (still local) ----------------
+
     const handleDepartmentAddClick = () => {
         setDepartmentModalMode("ADD");
         setSelectedDepartment(null);
@@ -582,7 +661,6 @@ const MastersPage = () => {
                 {/* FILTER + TABLE AREA */}
                 {!filtersCollapsed && (
                     <>
-                        {/* Filters row for active tab */}
                         {activeTab === "COMMITTEE" ? (
                             <div className="cm-master-filters">
                                 <div className="cm-master-filter-grid">
@@ -644,7 +722,6 @@ const MastersPage = () => {
                                     </div>
                                 </div>
 
-                                {/* bottom action row */}
                                 <div className="cm-master-actions-row">
                                     <button
                                         type="button"
@@ -663,8 +740,9 @@ const MastersPage = () => {
                                         <button
                                             type="button"
                                             className="cm-master-btn cm-master-btn--secondary"
-                                            // "Search" just keeps filters applied; list already filtered
-                                            onClick={() => { }}
+                                            onClick={() =>
+                                                fetchCommittees(true)
+                                            }
                                         >
                                             Search
                                         </button>
@@ -788,7 +866,25 @@ const MastersPage = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredCommittees.length === 0 ? (
+                                {loadingCommittees ? (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="cm-master-empty-row"
+                                        >
+                                            Loading committees…
+                                        </td>
+                                    </tr>
+                                ) : committeeError ? (
+                                    <tr>
+                                        <td
+                                            colSpan={4}
+                                            className="cm-master-empty-row"
+                                        >
+                                            {committeeError}
+                                        </td>
+                                    </tr>
+                                ) : filteredCommittees.length === 0 ? (
                                     <tr>
                                         <td
                                             colSpan={4}
