@@ -1,816 +1,340 @@
-
-// // src/pages/HomePage.jsx
-import React, { useState, useMemo } from "react";
+// src/pages/HomePage.jsx
+import React, { useState, useMemo, useEffect } from "react";
 import MainLayout from "../components/MainLayout";
+import MemorandumModal from "../components/MemorandumModal";
 import "../styles/home.css";
+import api from "../api";
 
 const HomePage = () => {
-    // 🚩 For now memos in-memory (later: replace with API response)
-    const [memos] = useState([
-        // Dummy sample rows – remove/replace with API later
-        {
-            id: 1,
-            memorandumTo: "MD & CEO",
-            otherRecipient: "",
-            title: "Review of Quarterly Performance",
-            dateOfMemorandum: "2025-04-10",
-            dateOfMeeting: "2025-04-15",
-            details: "Quarterly business review and strategic discussion.",
-            committee: "ALCO",
-            checker: "R. Sharma",
-            remarks: "Urgent discussion required.",
-            referenceNumber: "IDBI Bank / CORP / ALCO / 001 / 2025-26",
-            commonOutwardNumber: "",
-            status: "Pending Approval",
-        },
-        {
-            id: 2,
-            memorandumTo: "CGM",
-            otherRecipient: "",
-            title: "New Product Launch",
-            dateOfMemorandum: "2025-03-18",
-            dateOfMeeting: "2025-03-20",
-            details: "Proposal for new retail product.",
-            committee: "Credit Committee",
-            checker: "A. Patel",
-            remarks: "To be placed in next meeting.",
-            referenceNumber: "IDBI Bank / RETAIL / Credit Committee / 002 / 2024-25",
-            commonOutwardNumber: "",
-            status: "Draft",
-        },
-    ]);
 
-    // active tab: ALL | PENDING | DRAFT
-    const [activeTab, setActiveTab] = useState("ALL");
+  const [memos, setMemos] = useState([]);
+  const [activeTab, setActiveTab] = useState("ALL");
 
-    // filters for card 1
-    const [filters, setFilters] = useState({
-        memorandumTo: "ALL",
-        committee: "ALL",
-        checker: "ALL",
-        status: "ALL",
-        title: "",
-        referenceNumber: "",
-        dateFrom: "",
-        dateTo: "",
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedMemo, setSelectedMemo] = useState(null);
+
+  const [filters, setFilters] = useState({
+    memorandumTo: "ALL",
+    committee: "ALL",
+    department: "ALL",
+    checker: "ALL",
+    status: "ALL",
+    title: "",
+    referenceNumber: "",
+    dateFrom: "",
+    dateTo: "",
+  });
+
+  useEffect(() => {
+    loadMemos();
+  }, []);
+
+  // =========================
+  // LOAD LIST
+  // =========================
+  const loadMemos = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const payload = {};
+
+      if (filters.memorandumTo !== "ALL")
+        payload.memorandumTo = filters.memorandumTo;
+
+      if (filters.committee !== "ALL")
+        payload.committeeName = filters.committee;
+
+      if (filters.department !== "ALL")
+        payload.departmentName = filters.department;
+
+
+      if (filters.checker !== "ALL")
+        payload.checkerEin = filters.checker;
+
+      if (filters.status !== "ALL")
+        payload.status = filters.status;
+
+      if (filters.title.trim() !== "")
+        payload.title = filters.title;
+
+      if (filters.referenceNumber.trim() !== "")
+        payload.referenceNo = filters.referenceNumber;
+
+      if (filters.dateFrom)
+        payload.dateOfMemorandum = filters.dateFrom;
+
+      console.log("SEARCH PAYLOAD:", payload);
+
+      const res = await api.post(
+        "/api/memorandums/criteria/list",
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setMemos(res.data || []);
+    } catch (e) {
+      console.error("Search failed", e);
+      alert("Failed to load memorandum");
+    }
+  };
+
+
+  // =========================
+  // VIEW DETAIL
+  // =========================
+  const openMemo = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await api.post(
+        "/api/memorandums/criteria/detail",
+        { id: id },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setSelectedMemo(res.data);
+      setIsModalOpen(true);
+
+    } catch (e) {
+      console.error("VIEW ERROR:", e.response?.data || e.message);
+      alert("Failed to load memorandum");
+    }
+  };
+
+  // =========================
+  // UI HELPERS
+  // =========================
+  const updateFilter = (field, value) => {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      memorandumTo: "ALL",
+      committee: "ALL",
+      checker: "ALL",
+      status: "ALL",
+      title: "",
+      referenceNumber: "",
+      dateFrom: "",
+      dateTo: "",
     });
+    setTimeout(loadMemos, 0);
+  };
 
-    const updateFilter = (field, value) => {
-        setFilters((prev) => ({
-            ...prev,
-            [field]: value,
-        }));
-    };
+  const filteredMemos = useMemo(() => {
+    return memos.filter((memo) => {
+      const status = (memo.status || "").toLowerCase();
+      if (activeTab === "PENDING" && !status.includes("pending")) return false;
+      if (activeTab === "DRAFT" && !status.includes("draft")) return false;
+      return true;
+    });
+  }, [memos, activeTab]);
 
-    const resetFilters = () => {
-        setFilters({
-            memorandumTo: "ALL",
-            committee: "ALL",
-            checker: "ALL",
-            status: "ALL",
-            title: "",
-            referenceNumber: "",
-            dateFrom: "",
-            dateTo: "",
-        });
-    };
+  return (
+    <MainLayout>
 
-    // unique values for dropdowns (from memos)
-    const getUniqueValues = (field) => {
-        const set = new Set();
-        memos.forEach((m) => {
-            if (m[field]) set.add(m[field]);
-        });
-        return Array.from(set);
-    };
+      {/* FILTER CARD */}
+      <section className="cm-home-panel cm-filter-card">
 
-    const memoToOptions = getUniqueValues("memorandumTo");
-    const committeeOptions = getUniqueValues("committee");
-    const checkerOptions = getUniqueValues("checker");
-    const statusOptions = getUniqueValues("status");
+        <div className="cm-filter-header">
+          <div>
+            <h3 className="cm-filter-title">Filter Memorandums</h3>
+            <p className="cm-filter-subtitle">
+              Narrow down by recipient, committee, dates, status and more.
+            </p>
+          </div>
 
-    const filteredMemos = useMemo(() => {
-        return memos.filter((memo) => {
-            const status = (memo.status || "").toLowerCase();
+          <button className="cm-filter-reset" onClick={resetFilters}>
+            Reset Filters
+          </button>
+        </div>
 
-            // tab filter
-            if (activeTab === "PENDING") {
-                if (!status.includes("pending")) return false;
-            } else if (activeTab === "DRAFT") {
-                if (!status.includes("draft")) return false;
-            }
+        <div className="cm-filter-grid">
 
-            // field filters
-            if (
-                filters.memorandumTo !== "ALL" &&
-                memo.memorandumTo !== filters.memorandumTo
-            ) {
-                return false;
-            }
+          <div className="cm-filter-field">
+            <label>Memorandum To</label>
+            <select value={filters.memorandumTo}
+              onChange={(e) => updateFilter("memorandumTo", e.target.value)}>
+              <option value="ALL">All</option>
+              {[...new Set(memos.map(m => m.memorandumTo))].map(v =>
+                <option key={v}>{v}</option>
+              )}
+            </select>
+          </div>
 
-            if (
-                filters.committee !== "ALL" &&
-                memo.committee !== filters.committee
-            ) {
-                return false;
-            }
+          <div className="cm-filter-field">
+            <label>Committee</label>
+            <select value={filters.committee}
+              onChange={(e) => updateFilter("committee", e.target.value)}>
+              <option value="ALL">All</option>
+              {[...new Set(memos.map(m => m.committeeName))].map(v =>
+                <option key={v}>{v}</option>
+              )}
+            </select>
+          </div>
 
-            if (
-                filters.checker !== "ALL" &&
-                memo.checker !== filters.checker
-            ) {
-                return false;
-            }
+          <div className="cm-filter-field">
+            <label>Department</label>
+            <select value={filters.department || "ALL"}
+              onChange={(e) => updateFilter("department", e.target.value)}>
+              <option value="ALL">All</option>
+              {[...new Set(memos.map(m => m.departmentName))].map(v =>
+                <option key={v}>{v}</option>
+              )}
+            </select>
+          </div>
 
-            if (filters.status !== "ALL") {
-                if (status !== filters.status.toLowerCase()) return false;
-            }
 
-            if (
-                filters.title &&
-                !((memo.title || "").toLowerCase().includes(filters.title.toLowerCase()))
-            ) {
-                return false;
-            }
+          <div className="cm-filter-field">
+            <label>Checker</label>
+            <select
+              value={filters.checker}
+              onChange={(e) => updateFilter("checker", e.target.value)}
+            >
+              <option value="ALL">All</option>
 
-            if (
-                filters.referenceNumber &&
-                !((memo.referenceNumber || "")
-                    .toLowerCase()
-                    .includes(filters.referenceNumber.toLowerCase()))
-            ) {
-                return false;
-            }
+              {[...new Map(
+                memos.map(m => [m.checkerEIN, m.checkerName])
+              ).entries()].map(([ein, name]) => (
+                <option key={ein} value={ein}>
+                  {name}
+                </option>
+              ))}
 
-            if (filters.dateFrom && memo.dateOfMemorandum) {
-                if (memo.dateOfMemorandum < filters.dateFrom) return false;
-            }
+            </select>
+          </div>
 
-            if (filters.dateTo && memo.dateOfMemorandum) {
-                if (memo.dateOfMemorandum > filters.dateTo) return false;
-            }
 
-            return true;
-        });
-    }, [memos, filters, activeTab]);
+          <div className="cm-filter-field">
+            <label>Status</label>
+            <select value={filters.status}
+              onChange={(e) => updateFilter("status", e.target.value)}>
+              <option value="ALL">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Draft">Draft</option>
+            </select>
+          </div>
 
-    return (
-        <MainLayout>
-            {/* CARD 1 – Filters */}
-            <section className="cm-home-panel cm-filter-card">
-                <div className="cm-filter-header">
-                    <div>
-                        <h3 className="cm-filter-title">Filter Memorandums</h3>
-                        <p className="cm-filter-subtitle">
-                            Narrow down by recipient, committee, dates, status and more.
-                        </p>
-                    </div>
+          <div className="cm-filter-field">
+            <label>Title Contains</label>
+            <input
+              type="text"
+              placeholder="Search by title..."
+              value={filters.title}
+              onChange={(e) => updateFilter("title", e.target.value)}
+            />
+          </div>
+
+          <div className="cm-filter-field">
+            <label>Reference No Contains</label>
+            <input
+              type="text"
+              placeholder="Search by reference no..."
+              value={filters.referenceNumber}
+              onChange={(e) => updateFilter("referenceNumber", e.target.value)}
+            />
+          </div>
+
+          <div className="cm-filter-field">
+            <label>Date From</label>
+            <input type="date"
+              value={filters.dateFrom}
+              onChange={(e) => updateFilter("dateFrom", e.target.value)} />
+          </div>
+
+          <div className="cm-filter-field">
+            <label>Date To</label>
+            <input type="date"
+              value={filters.dateTo}
+              onChange={(e) => updateFilter("dateTo", e.target.value)} />
+          </div>
+
+        </div>
+
+        <div style={{ textAlign: "right", marginTop: "10px" }}>
+          <button className="cm-filter-btn" onClick={loadMemos}>
+            Search
+          </button>
+        </div>
+
+      </section>
+
+      {/* TABLE */}
+      <section className="cm-home-panel cm-memo-table-card">
+
+        <div className="cm-memo-table-header">
+          <div className="cm-memo-table-title">Memorandum List</div>
+
+          <div className="cm-memo-tabs">
+            {["ALL", "PENDING", "DRAFT"].map(tab => (
+              <button key={tab}
+                className={`cm-memo-tab ${activeTab === tab ? "cm-memo-tab--active" : ""}`}
+                onClick={() => setActiveTab(tab)}>
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="cm-memo-table-wrapper">
+          <table className="cm-memo-table">
+            <thead>
+              <tr>
+                <th>Memorandum To</th>
+                <th>Title</th>
+                <th>Committee</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Checker</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {filteredMemos.length === 0 ? (
+                <tr>
+                  <td colSpan="8" className="cm-memo-empty-row">No records</td>
+                </tr>
+              ) : filteredMemos.map(memo => (
+                <tr key={memo.memorandumId}>
+                  <td>{memo.memorandumTo}</td>
+                  <td>{memo.title}</td>
+                  <td>{memo.committeeName}</td>
+                  <td>{memo.departmentName}</td>
+                  <td>{memo.memorandumDate}</td>
+                  <td>{memo.checkerName}</td>
+                  <td>{memo.referenceNo}</td>
+                  <td>{memo.status}</td>
+                  <td>
                     <button
-                        type="button"
-                        className="cm-filter-reset"
-                        onClick={resetFilters}
+                      className="cm-memo-table-btn"
+                      onClick={() => openMemo(memo.memorandumId)}
                     >
-                        Reset Filters
+                      View
                     </button>
-                </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
 
-                <div className="cm-filter-grid">
-                    {/* Row 1 */}
-                    <div className="cm-filter-field">
-                        <label>Memorandum To</label>
-                        <select
-                            value={filters.memorandumTo}
-                            onChange={(e) =>
-                                updateFilter("memorandumTo", e.target.value)
-                            }
-                        >
-                            <option value="ALL">All</option>
-                            {memoToOptions.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+          </table>
+        </div>
+      </section>
 
-                    <div className="cm-filter-field">
-                        <label>Committee</label>
-                        <select
-                            value={filters.committee}
-                            onChange={(e) =>
-                                updateFilter("committee", e.target.value)
-                            }
-                        >
-                            <option value="ALL">All</option>
-                            {committeeOptions.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+      <MemorandumModal
+        isOpen={isModalOpen}
+        initialData={selectedMemo}
+        onClose={() => setIsModalOpen(false)}
+      />
 
-                    <div className="cm-filter-field">
-                        <label>Checker</label>
-                        <select
-                            value={filters.checker}
-                            onChange={(e) =>
-                                updateFilter("checker", e.target.value)
-                            }
-                        >
-                            <option value="ALL">All</option>
-                            {checkerOptions.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {/* Row 2 */}
-                    <div className="cm-filter-field">
-                        <label>Status</label>
-                        <select
-                            value={filters.status}
-                            onChange={(e) =>
-                                updateFilter("status", e.target.value)
-                            }
-                        >
-                            <option value="ALL">All</option>
-                            {statusOptions.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="cm-filter-field">
-                        <label>Title Contains</label>
-                        <input
-                            type="text"
-                            value={filters.title}
-                            onChange={(e) =>
-                                updateFilter("title", e.target.value)
-                            }
-                            placeholder="Search by title…"
-                        />
-                    </div>
-
-                    <div className="cm-filter-field">
-                        <label>Reference No. Contains</label>
-                        <input
-                            type="text"
-                            value={filters.referenceNumber}
-                            onChange={(e) =>
-                                updateFilter("referenceNumber", e.target.value)
-                            }
-                            placeholder="Search by reference no…"
-                        />
-                    </div>
-
-                    {/* Row 3 */}
-                    <div className="cm-filter-field">
-                        <label>Date of Memorandum (From)</label>
-                        <input
-                            type="date"
-                            value={filters.dateFrom}
-                            onChange={(e) =>
-                                updateFilter("dateFrom", e.target.value)
-                            }
-                        />
-                    </div>
-
-                    <div className="cm-filter-field">
-                        <label>Date of Memorandum (To)</label>
-                        <input
-                            type="date"
-                            value={filters.dateTo}
-                            onChange={(e) =>
-                                updateFilter("dateTo", e.target.value)
-                            }
-                        />
-                    </div>
-                </div>
-            </section>
-
-            {/* CARD 2 – Table + Tabs */}
-            <section className="cm-home-panel cm-memo-table-card">
-                <div className="cm-memo-table-header">
-                    <div className="cm-memo-table-title">Memorandum List</div>
-
-                    <div className="cm-memo-tabs">
-                        <button
-                            type="button"
-                            className={
-                                "cm-memo-tab" +
-                                (activeTab === "ALL"
-                                    ? " cm-memo-tab--active"
-                                    : "")
-                            }
-                            onClick={() => setActiveTab("ALL")}
-                        >
-                            All
-                        </button>
-                        <button
-                            type="button"
-                            className={
-                                "cm-memo-tab" +
-                                (activeTab === "PENDING"
-                                    ? " cm-memo-tab--active"
-                                    : "")
-                            }
-                            onClick={() => setActiveTab("PENDING")}
-                        >
-                            Pending
-                        </button>
-                        <button
-                            type="button"
-                            className={
-                                "cm-memo-tab" +
-                                (activeTab === "DRAFT"
-                                    ? " cm-memo-tab--active"
-                                    : "")
-                            }
-                            onClick={() => setActiveTab("DRAFT")}
-                        >
-                            Saved as Draft
-                        </button>
-                    </div>
-                </div>
-
-                <div className="cm-memo-table-wrapper">
-                    <table className="cm-memo-table">
-                        <thead>
-                            <tr>
-                                <th>Memorandum To</th>
-                                <th>Title</th>
-                                <th>Committee</th>
-                                <th>Date of Memorandum</th>
-                                <th>Checker</th>
-                                <th>Reference No.</th>
-                                <th>Status</th>
-                                <th>Action(s)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredMemos.length === 0 ? (
-                                <tr>
-                                    <td colSpan={8} className="cm-memo-empty-row">
-                                        No records match the current filters.
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredMemos.map((memo) => (
-                                    <tr key={memo.id}>
-                                        <td>
-                                            {memo.memorandumTo === "Other"
-                                                ? memo.otherRecipient || "Other"
-                                                : memo.memorandumTo}
-                                        </td>
-                                        <td>{memo.title}</td>
-                                        <td>{memo.committee}</td>
-                                        <td>{memo.dateOfMemorandum}</td>
-                                        <td>{memo.checker}</td>
-                                        <td>{memo.referenceNumber}</td>
-                                        <td>{memo.status}</td>
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="cm-memo-table-btn"
-                                                onClick={() => { }}
-                                            >
-                                                View
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </MainLayout>
-    );
+    </MainLayout>
+  );
 };
-
 export default HomePage;
-
-
-// src/pages/HomePage.jsx
-// import React, { useState, useMemo } from "react";
-// import MainLayout from "../components/MainLayout";
-// import "../styles/home.css";
-
-// const HomePage = () => {
-//     const [memos] = useState([
-//         {
-//             id: 1,
-//             memorandumTo: "MD & CEO",
-//             otherRecipient: "",
-//             title: "Review of Quarterly Performance",
-//             dateOfMemorandum: "2025-04-10",
-//             dateOfMeeting: "2025-04-15",
-//             details: "Quarterly business review.",
-//             committee: "ALCO",
-//             checker: "R. Sharma",
-//             remarks: "Urgent discussion required.",
-//             referenceNumber: "IDBI Bank / CORP / ALCO / 001 / 2025-26",
-//             commonOutwardNumber: "",
-//             status: "Pending Approval",
-//         },
-//         {
-//             id: 2,
-//             memorandumTo: "CGM",
-//             otherRecipient: "",
-//             title: "New Product Launch",
-//             dateOfMemorandum: "2025-03-18",
-//             dateOfMeeting: "2025-03-20",
-//             details: "Proposal for new retail product.",
-//             committee: "Credit Committee",
-//             checker: "A. Patel",
-//             remarks: "To be placed in next meeting.",
-//             referenceNumber:
-//                 "IDBI Bank / RETAIL / Credit Committee / 002 / 2024-25",
-//             commonOutwardNumber: "",
-//             status: "Draft",
-//         },
-//     ]);
-
-//     const [activeTab, setActiveTab] = useState("ALL");
-//     const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false);
-
-//     const [filters, setFilters] = useState({
-//         memorandumTo: "ALL",
-//         committee: "ALL",
-//         checker: "ALL",
-//         status: "ALL",
-//         title: "",
-//         referenceNumber: "",
-//         dateFrom: "",
-//         dateTo: "",
-//     });
-
-//     const updateFilter = (field, value) => {
-//         setFilters((prev) => ({
-//             ...prev,
-//             [field]: value,
-//         }));
-//     };
-
-//     const resetFilters = () => {
-//         setFilters({
-//             memorandumTo: "ALL",
-//             committee: "ALL",
-//             checker: "ALL",
-//             status: "ALL",
-//             title: "",
-//             referenceNumber: "",
-//             dateFrom: "",
-//             dateTo: "",
-//         });
-//     };
-
-//     // unique dropdown options
-//     const getUniqueValues = (field) => {
-//         const set = new Set();
-//         memos.forEach((m) => m[field] && set.add(m[field]));
-//         return Array.from(set);
-//     };
-
-//     const memoToOptions = getUniqueValues("memorandumTo");
-//     const committeeOptions = getUniqueValues("committee");
-//     const checkerOptions = getUniqueValues("checker");
-//     const statusOptions = getUniqueValues("status");
-
-//     const filteredMemos = useMemo(() => {
-//         return memos.filter((memo) => {
-//             const status = memo.status.toLowerCase();
-
-//             if (activeTab === "PENDING" && !status.includes("pending"))
-//                 return false;
-//             if (activeTab === "DRAFT" && !status.includes("draft")) return false;
-
-//             if (
-//                 filters.memorandumTo !== "ALL" &&
-//                 memo.memorandumTo !== filters.memorandumTo
-//             )
-//                 return false;
-
-//             if (
-//                 filters.committee !== "ALL" &&
-//                 memo.committee !== filters.committee
-//             )
-//                 return false;
-
-//             if (
-//                 filters.checker !== "ALL" &&
-//                 memo.checker !== filters.checker
-//             )
-//                 return false;
-
-//             if (filters.status !== "ALL") {
-//                 if (status !== filters.status.toLowerCase()) return false;
-//             }
-
-//             if (
-//                 filters.title &&
-//                 !memo.title.toLowerCase().includes(filters.title.toLowerCase())
-//             )
-//                 return false;
-
-//             if (
-//                 filters.referenceNumber &&
-//                 !memo.referenceNumber
-//                     .toLowerCase()
-//                     .includes(filters.referenceNumber.toLowerCase())
-//             )
-//                 return false;
-
-//             if (filters.dateFrom && memo.dateOfMemorandum) {
-//                 if (memo.dateOfMemorandum < filters.dateFrom) return false;
-//             }
-
-//             if (filters.dateTo && memo.dateOfMemorandum) {
-//                 if (memo.dateOfMemorandum > filters.dateTo) return false;
-//             }
-
-//             return true;
-//         });
-//     }, [memos, filters, activeTab]);
-
-//     return (
-//         <MainLayout>
-//             {/* FILTER CARD */}
-//             {/* FILTER CARD */}
-//             <section className="cm-home-panel cm-filter-card">
-
-//                 {/* Header (only title + RESET + Collapse/Expand) */}
-//                 <div className="cm-filter-header">
-//                     <div>
-//                         <h3 className="cm-filter-title">Filter Memorandums</h3>
-//                         <p className="cm-filter-subtitle">
-//                             Narrow down by recipient, committee, dates, status and more.
-//                         </p>
-//                     </div>
-
-//                     {/* Right actions */}
-//                     <div className="cm-filter-header-actions">
-//                         {!isFiltersCollapsed && (
-//                             <button
-//                                 type="button"
-//                                 className="cm-filter-reset"
-//                                 onClick={resetFilters}
-//                             >
-//                                 Reset
-//                             </button>
-//                         )}
-
-//                         <button
-//                             type="button"
-//                             className="cm-filter-collapse-btn"
-//                             onClick={() => setIsFiltersCollapsed(prev => !prev)}
-//                         >
-//                             {isFiltersCollapsed ? "Expand" : "Collapse"}
-//                         </button>
-//                     </div>
-//                 </div>
-
-//                 {/* COLLAPSIBLE GRID */}
-//                 {!isFiltersCollapsed && (
-//                     <>
-//                         <div className="cm-filter-grid">
-//                             {/* Row 1 */}
-//                             <div className="cm-filter-field">
-//                                 <label>Memorandum To</label>
-//                                 <select
-//                                     value={filters.memorandumTo}
-//                                     onChange={(e) =>
-//                                         updateFilter("memorandumTo", e.target.value)
-//                                     }
-//                                 >
-//                                     <option value="ALL">All</option>
-//                                     {memoToOptions.map((opt) => (
-//                                         <option key={opt} value={opt}>
-//                                             {opt}
-//                                         </option>
-//                                     ))}
-//                                 </select>
-//                             </div>
-
-//                             <div className="cm-filter-field">
-//                                 <label>Committee</label>
-//                                 <select
-//                                     value={filters.committee}
-//                                     onChange={(e) =>
-//                                         updateFilter("committee", e.target.value)
-//                                     }
-//                                 >
-//                                     <option value="ALL">All</option>
-//                                     {committeeOptions.map((opt) => (
-//                                         <option key={opt} value={opt}>
-//                                             {opt}
-//                                         </option>
-//                                     ))}
-//                                 </select>
-//                             </div>
-
-//                             <div className="cm-filter-field">
-//                                 <label>Checker</label>
-//                                 <select
-//                                     value={filters.checker}
-//                                     onChange={(e) =>
-//                                         updateFilter("checker", e.target.value)
-//                                     }
-//                                 >
-//                                     <option value="ALL">All</option>
-//                                     {checkerOptions.map((opt) => (
-//                                         <option key={opt} value={opt}>
-//                                             {opt}
-//                                         </option>
-//                                     ))}
-//                                 </select>
-//                             </div>
-
-//                             {/* Row 2 */}
-//                             <div className="cm-filter-field">
-//                                 <label>Status</label>
-//                                 <select
-//                                     value={filters.status}
-//                                     onChange={(e) =>
-//                                         updateFilter("status", e.target.value)
-//                                     }
-//                                 >
-//                                     <option value="ALL">All</option>
-//                                     {statusOptions.map((opt) => (
-//                                         <option key={opt} value={opt}>
-//                                             {opt}
-//                                         </option>
-//                                     ))}
-//                                 </select>
-//                             </div>
-
-//                             <div className="cm-filter-field">
-//                                 <label>Title Contains</label>
-//                                 <input
-//                                     type="text"
-//                                     value={filters.title}
-//                                     onChange={(e) =>
-//                                         updateFilter("title", e.target.value)
-//                                     }
-//                                     placeholder="Search by title…"
-//                                 />
-//                             </div>
-
-//                             <div className="cm-filter-field">
-//                                 <label>Reference No. Contains</label>
-//                                 <input
-//                                     type="text"
-//                                     value={filters.referenceNumber}
-//                                     onChange={(e) =>
-//                                         updateFilter("referenceNumber", e.target.value)
-//                                     }
-//                                     placeholder="Search by reference no…"
-//                                 />
-//                             </div>
-
-//                             {/* Row 3 */}
-//                             <div className="cm-filter-field">
-//                                 <label>Date From</label>
-//                                 <input
-//                                     type="date"
-//                                     value={filters.dateFrom}
-//                                     onChange={(e) =>
-//                                         updateFilter("dateFrom", e.target.value)
-//                                     }
-//                                 />
-//                             </div>
-
-//                             <div className="cm-filter-field">
-//                                 <label>Date To</label>
-//                                 <input
-//                                     type="date"
-//                                     value={filters.dateTo}
-//                                     onChange={(e) =>
-//                                         updateFilter("dateTo", e.target.value)
-//                                     }
-//                                 />
-//                             </div>
-//                         </div>
-
-//                         {/* Bottom-right buttons */}
-//                         <div className="cm-filter-bottom-actions">
-//                             <button className="cm-filter-btn">Search</button>
-//                             <button className="cm-filter-btn">Add</button>
-//                         </div>
-//                     </>
-//                 )}
-
-//                 {/* When collapsed – show ONLY expand */}
-//                 {isFiltersCollapsed && (
-//                     <div className="cm-filter-collapsed-footer">
-//                         <button
-//                             type="button"
-//                             className="cm-filter-expand-only-btn"
-//                             onClick={() => setIsFiltersCollapsed(false)}
-//                         >
-//                             Expand
-//                         </button>
-//                     </div>
-//                 )}
-//             </section>
-
-//             {/* TABLE CARD */}
-//             <section className="cm-home-panel cm-memo-table-card">
-//                 <div className="cm-memo-table-header">
-//                     <div className="cm-memo-table-title">Memorandum List</div>
-
-//                     <div className="cm-memo-tabs">
-//                         <button
-//                             type="button"
-//                             className={
-//                                 "cm-memo-tab" +
-//                                 (activeTab === "ALL"
-//                                     ? " cm-memo-tab--active"
-//                                     : "")
-//                             }
-//                             onClick={() => setActiveTab("ALL")}
-//                         >
-//                             All
-//                         </button>
-//                         <button
-//                             type="button"
-//                             className={
-//                                 "cm-memo-tab" +
-//                                 (activeTab === "PENDING"
-//                                     ? " cm-memo-tab--active"
-//                                     : "")
-//                             }
-//                             onClick={() => setActiveTab("PENDING")}
-//                         >
-//                             Pending
-//                         </button>
-//                         <button
-//                             type="button"
-//                             className={
-//                                 "cm-memo-tab" +
-//                                 (activeTab === "DRAFT"
-//                                     ? " cm-memo-tab--active"
-//                                     : "")
-//                             }
-//                             onClick={() => setActiveTab("DRAFT")}
-//                         >
-//                             Saved As Draft
-//                         </button>
-//                     </div>
-//                 </div>
-
-//                 <div className="cm-memo-table-wrapper">
-//                     <table className="cm-memo-table">
-//                         <thead>
-//                             <tr>
-//                                 <th>Memorandum To</th>
-//                                 <th>Title</th>
-//                                 <th>Committee</th>
-//                                 <th>Date</th>
-//                                 <th>Checker</th>
-//                                 <th>Reference No.</th>
-//                                 <th>Status</th>
-//                                 <th>Action(s)</th>
-//                             </tr>
-//                         </thead>
-
-//                         <tbody>
-//                             {filteredMemos.length === 0 ? (
-//                                 <tr>
-//                                     <td colSpan={8} className="cm-memo-empty-row">
-//                                         No records match your filters.
-//                                     </td>
-//                                 </tr>
-//                             ) : (
-//                                 filteredMemos.map((memo) => (
-//                                     <tr key={memo.id}>
-//                                         <td>{memo.memorandumTo}</td>
-//                                         <td>{memo.title}</td>
-//                                         <td>{memo.committee}</td>
-//                                         <td>{memo.dateOfMemorandum}</td>
-//                                         <td>{memo.checker}</td>
-//                                         <td>{memo.referenceNumber}</td>
-//                                         <td>{memo.status}</td>
-//                                         <td>
-//                                             <button className="cm-memo-table-btn">
-//                                                 View
-//                                             </button>
-//                                         </td>
-//                                     </tr>
-//                                 ))
-//                             )}
-//                         </tbody>
-//                     </table>
-//                 </div>
-//             </section>
-//         </MainLayout>
-//     );
-// };
-
-// export default HomePage;

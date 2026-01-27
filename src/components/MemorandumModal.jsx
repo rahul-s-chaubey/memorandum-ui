@@ -1,6 +1,9 @@
 // src/components/MemorandumModal.jsx
 import React, { useState, useEffect } from "react";
 import "../styles/memorandum.css"; // ya jo bhi tumne css file ka naam rakha hai
+import api from "../api";
+import { getLoggedInUser } from "../utils/auth";
+
 
 const EMPTY_FORM = {
     memorandumTo: "",
@@ -9,8 +12,12 @@ const EMPTY_FORM = {
     dateOfMemorandum: "",
     dateOfMeeting: "",
     details: "",
-    committee: "",
-    checker: "",
+    committeeId: "",
+    committeeName: "",
+    departmentId: "",
+    departmentName: "",
+    checkerEin: "",
+    checkerName: "",
     remarks: "",
     referenceNumber: "",
     commonOutwardNumber: "",
@@ -25,6 +32,21 @@ const MemorandumModal = ({
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSavingDraft, setIsSavingDraft] = useState(false);
+    const [committees, setCommittees] = useState([]);
+    const [departments, setDepartments] = useState([]);
+    const [checkers, setCheckers] = useState([]);
+    const loggedUser = getLoggedInUser();
+    const isCheckerUser = loggedUser?.ein === formData.checkerEin && formData.status === "PENDING";
+    const isEditMode = !!formData.memorandumId;   // opened via View
+    const isDraft = formData.status === "DRAFT";
+    const isPending = formData.status === "PENDING";
+    const isFinalStatus =
+        formData.status === "APPROVED" || formData.status === "REJECTED";
+
+
+
+    const [rejectRemark, setRejectRemark] = useState("");
+
 
     // jab modal open ho ya initialData change ho, form set karo
     useEffect(() => {
@@ -32,13 +54,56 @@ const MemorandumModal = ({
             if (initialData) {
                 setFormData({
                     ...EMPTY_FORM,
+
                     ...initialData,
+
+                    // normalize backend → frontend field names
+                    checkerEin: initialData.checkerEIN || initialData.checkerEin || "",
+                    checkerName: initialData.checkerName || "",
+
+                    committeeId: initialData.committeeId || "",
+                    committeeName: initialData.committeeName || "",
+                    departmentId: initialData.departmentId || "",
+                    departmentName: initialData.departmentName || "",
+
                 });
             } else {
                 setFormData(EMPTY_FORM);
             }
         }
     }, [isOpen, initialData]);
+
+
+    useEffect(() => {
+        const loadCheckers = async () => {
+            try {
+                const res = await api.get("/api/emp/auth/checkers");
+                setCheckers(res.data || []);
+            } catch (e) {
+                console.error("Failed to load checkers", e);
+            }
+        };
+
+        loadCheckers();
+    }, []);
+
+    useEffect(() => {
+        api.post("/api/committees/criteria/list", {})
+            .then(res => {
+                setCommittees(res.data || []);
+            })
+            .catch(err => console.error("Committee load error", err));
+    }, []);
+
+    useEffect(() => {
+        api.post("/api/departments/criteria/list", {})
+            .then(res => {
+                setDepartments(res.data || []);
+            })
+            .catch(err => console.error("Department load error", err));
+    }, []);
+
+
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -49,40 +114,162 @@ const MemorandumModal = ({
     };
 
     const isSubmitDisabled =
+        isPending || isFinalStatus || // block pending + approved + rejected
         !formData.memorandumTo ||
         !formData.title.trim() ||
         !formData.dateOfMemorandum ||
-        !formData.committee ||
-        !formData.checker ||
+        !formData.committeeId ||
+        !formData.departmentId ||
+        !formData.checkerEin ||
         !formData.remarks.trim() ||
         isSubmitting ||
         isSavingDraft;
 
-    const handleSubmit = (e) => {
+
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
         if (isSubmitDisabled) return;
 
         setIsSubmitting(true);
 
-        // TODO: yaha actual API call aayega
-        setTimeout(() => {
-            console.log("SUBMIT MEMO:", formData);
+        try {
+            const user = getLoggedInUser();
+            const payload = {
+                memorandumTo: formData.memorandumTo,
+                receiptName: formData.otherRecipient,
+                title: formData.title,
+                memorandumDate: formData.dateOfMemorandum,
+                dateOfMeeting: formData.dateOfMeeting,
+
+                committeeId: formData.committeeId,
+                committeeName: formData.committeeName,
+
+                departmentId: formData.departmentId,
+                departmentName: formData.departmentName,
+
+
+                checkerEIN: formData.checkerEin,
+                checkerName: formData.checkerName,
+
+                makerEIN: user?.ein,
+                makerName: user?.fullNameTitle,
+
+                remarks: formData.remarks,
+                referenceNo: formData.referenceNumber,
+                commonOutwardNumber: formData.commonOutwardNumber,
+                details: formData.details,
+                status: "PENDING"
+            };
+
+
+            await api.post("/api/memorandums/record", payload);
+
+            alert("Memorandum created successfully");
+            onClose();
+
+        } catch (err) {
+            console.error(err);
+            alert("Failed to save memorandum");
+        } finally {
             setIsSubmitting(false);
-            onClose && onClose();
-        }, 600);
+        }
     };
 
-    const handleSaveDraft = () => {
+
+    // const handleSaveDraft = () => {
+    //     if (isSavingDraft || isSubmitting) return;
+
+    //     setIsSavingDraft(true);
+
+    //     // TODO: yaha draft save API / IndexedDB / kuch bhi baad mein
+    //     setTimeout(() => {
+    //         console.log("SAVE DRAFT:", formData);
+    //         setIsSavingDraft(false);
+    //         // draft ke baad modal band nahi kar rahe abhi
+    //     }, 500);
+    // };
+
+    const handleSaveDraft = async () => {
         if (isSavingDraft || isSubmitting) return;
 
         setIsSavingDraft(true);
 
-        // TODO: yaha draft save API / IndexedDB / kuch bhi baad mein
-        setTimeout(() => {
-            console.log("SAVE DRAFT:", formData);
+        try {
+            const user = getLoggedInUser();
+            const payload = {
+                memorandumTo: formData.memorandumTo,
+                receiptName: formData.otherRecipient,
+                title: formData.title,
+                memorandumDate: formData.dateOfMemorandum,
+                dateOfMeeting: formData.dateOfMeeting,
+
+                committeeId: formData.committeeId,
+                committeeName: formData.committeeName,
+
+                departmentId: formData.departmentId,
+                departmentName: formData.departmentName,
+
+
+                checkerEIN: formData.checkerEin,
+                checkerName: formData.checkerName,
+
+
+                makerEIN: user?.ein,
+                makerName: user?.fullNameTitle,
+
+                remarks: formData.remarks,
+                referenceNo: formData.referenceNumber,
+                commonOutwardNumber: formData.commonOutwardNumber,
+                details: formData.details,
+                status: "DRAFT"
+            };
+
+
+            await api.post("/api/memorandums/record", payload);
+
+            alert("Draft saved");
+
+        } catch (err) {
+            console.error(err);
+            alert("Draft save failed");
+        } finally {
             setIsSavingDraft(false);
-            // draft ke baad modal band nahi kar rahe abhi
-        }, 500);
+        }
+    };
+
+    const handleApprove = async () => {
+        try {
+            await api.post("/api/memorandums/workflow", {
+                memorandumId: formData.memorandumId,
+                status: "APPROVED"
+            });
+
+            alert("Memorandum Approved");
+            onClose();
+        } catch (e) {
+            alert("Approval failed");
+        }
+    };
+
+    const handleReject = async () => {
+        if (!rejectRemark.trim()) {
+            alert("Enter rejection remark");
+            return;
+        }
+
+        try {
+            await api.post("/api/memorandums/workflow", {
+                memorandumId: formData.memorandumId,
+                status: "REJECTED",
+                rejectionRemarks: rejectRemark
+            });
+
+            alert("Memorandum Rejected");
+            onClose();
+        } catch (e) {
+            alert("Rejection failed");
+        }
     };
 
     const handleCancel = () => {
@@ -213,30 +400,80 @@ const MemorandumModal = ({
                             <div className="cm-memo-modal-field">
                                 <label htmlFor="committee">Committee</label>
                                 <select
-                                    id="committee"
-                                    name="committee"
-                                    value={formData.committee}
-                                    onChange={handleChange}
+                                    value={formData.committeeId}
+                                    onChange={(e) => {
+                                        const selected = committees.find(
+                                            c => c.committeeId == e.target.value
+                                        );
+
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            committeeId: selected?.committeeId || "",
+                                            committeeName: selected?.committeeName || ""
+                                        }));
+                                    }}
                                 >
                                     <option value="">Select Committee</option>
-                                    <option value="ALCO">ALCO</option>
-                                    <option value="Credit Committee">Credit Committee</option>
-                                    <option value="IT Steering">IT Steering</option>
-                                    {/* baaki committee yaha add kar sakte ho */}
+                                    {committees.map(c => (
+                                        <option key={c.committeeId} value={c.committeeId}>
+                                            {c.committeeCode} - {c.committeeName}
+                                        </option>
+
+                                    ))}
+                                </select>
+
+
+                            </div>
+                            {/* Department */}
+                            <div className="cm-memo-modal-field">
+                                <label>Department</label>
+                                <select
+                                    value={formData.departmentId}
+                                    onChange={(e) => {
+                                        const selected = departments.find(
+                                            d => d.departmentId == e.target.value
+                                        );
+
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            departmentId: selected?.departmentId || "",
+                                            departmentName: selected?.departmentName || ""
+                                        }));
+                                    }}
+                                >
+                                    <option value="">Select Department</option>
+                                    {departments.map(d => (
+                                        <option key={d.departmentId} value={d.departmentId}>
+                                            {d.departmentName}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
 
                             {/* Checker */}
                             <div className="cm-memo-modal-field">
                                 <label htmlFor="checker">Checker</label>
-                                <input
-                                    id="checker"
-                                    name="checker"
-                                    type="text"
-                                    value={formData.checker}
-                                    onChange={handleChange}
-                                    placeholder="Approving official / checker"
-                                />
+                                <select
+                                    value={formData.checkerEin}
+                                    onChange={(e) => {
+                                        const selected = checkers.find(c => c.ein == e.target.value);
+
+                                        setFormData(prev => ({
+                                            ...prev,
+                                            checkerEin: selected?.ein || "",
+                                            checkerName: selected?.fullName || ""
+                                        }));
+                                    }}
+                                >
+                                    <option value="">Select Checker</option>
+                                    {checkers.map(c => (
+                                        <option key={c.ein} value={c.ein}>
+                                            {c.fullName} (Grade {c.grade})
+                                        </option>
+                                    ))}
+                                </select>
+
+
                             </div>
 
                             {/* Reference No. (optional manual override) */}
@@ -295,31 +532,71 @@ const MemorandumModal = ({
 
                     {/* FOOTER */}
                     <footer className="cm-memo-modal-footer">
-                        <button
-                            type="button"
-                            className="cm-memo-modal-btn cm-memo-modal-btn--ghost"
-                            onClick={handleCancel}
-                        >
-                            Cancel
-                        </button>
 
-                        <button
-                            type="button"
-                            className="cm-memo-modal-btn cm-memo-modal-btn--secondary"
-                            onClick={handleSaveDraft}
-                            disabled={isSavingDraft || isSubmitting}
-                        >
-                            {isSavingDraft ? "Saving…" : "Save as Draft"}
-                        </button>
+                        {!isCheckerUser && (
+                            <>
+                                <button
+                                    type="button"
+                                    className="cm-memo-modal-btn cm-memo-modal-btn--ghost"
+                                    onClick={handleCancel}
+                                >
+                                    Cancel
+                                </button>
 
-                        <button
-                            type="submit"
-                            className="cm-memo-modal-btn cm-memo-modal-btn--primary"
-                            disabled={isSubmitDisabled}
-                        >
-                            {isSubmitting ? "Submitting…" : "Submit"}
-                        </button>
+                                {!isEditMode && (
+                                    <button
+                                        type="button"
+                                        className="cm-memo-modal-btn cm-memo-modal-btn--secondary"
+                                        onClick={handleSaveDraft}
+                                        disabled={isSavingDraft || isSubmitting}
+                                    >
+                                        {isSavingDraft ? "Saving…" : "Save as Draft"}
+                                    </button>
+                                )}
+
+
+                                {!isFinalStatus && (
+                                    <button
+                                        type="submit"
+                                        className="cm-memo-modal-btn cm-memo-modal-btn--primary"
+                                        disabled={isPending || isSubmitting}
+                                    >
+                                        {isSubmitting ? "Submitting…" : "Submit"}
+                                    </button>
+                                )}
+
+                            </>
+                        )}
+
+                        {isCheckerUser && (
+                            <>
+                                <textarea
+                                    className="cm-memo-reject-remark"
+                                    placeholder="Enter rejection remark (mandatory for reject)"
+                                    value={rejectRemark}
+                                    onChange={(e) => setRejectRemark(e.target.value)}
+                                />
+
+                                <button
+                                    type="button"
+                                    className="cm-memo-modal-btn cm-memo-modal-btn--danger"
+                                    onClick={handleReject}
+                                >
+                                    Reject
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="cm-memo-modal-btn cm-memo-modal-btn--primary"
+                                    onClick={handleApprove}
+                                >
+                                    Approve
+                                </button>
+                            </>
+                        )}
+
                     </footer>
+
                 </form>
             </div>
         </div>

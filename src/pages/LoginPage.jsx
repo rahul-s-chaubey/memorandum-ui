@@ -1,6 +1,8 @@
 // src/pages/LoginPage.jsx
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";   // 👈 ADD THIS
+import { useNavigate } from "react-router-dom";
+import axios from "axios"; 
+import JSEncrypt from "jsencrypt"; // ✅ ADDED
 import "../styles/login.css";
 
 const LoginPage = () => {
@@ -8,37 +10,103 @@ const LoginPage = () => {
     const [remember, setRemember] = useState(false);
     const [loading, setLoading] = useState(false);
 
-    const navigate = useNavigate(); // 👈 hook
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
         setForm((prev) => ({ ...prev, [name]: value }));
     };
+    const fetchPublicKey = async () => {
+    const res = await axios.get("/api/security/public-key");
+    return res.data;
+};
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!form.ein || !form.password) return;
+const encryptPayload = (publicKey, data) => {
+    const encryptor = new JSEncrypt();
+    encryptor.setPublicKey(
+        `-----BEGIN PUBLIC KEY-----\n${publicKey}\n-----END PUBLIC KEY-----`
+    );
+    return encryptor.encrypt(data);
+};
 
-        setLoading(true);
+    // const handleSubmit = async (e) => {
+    //     e.preventDefault();
+    //     if (!form.ein || !form.password) return;
 
-        // TODO: yahan actual Spring Boot login API call aayega
-        setTimeout(() => {
-            setLoading(false);
+    //     setLoading(true);
 
-            // agar "remember" ON hai to baad me yahan localStorage logic daal sakte ho
-            // if (remember) { localStorage.setItem("cmrn_ein", form.ein); }
+    //     try {
+    //         const response = await axios.post("/api/emp/auth/login", {
+    //             email: form.ein,
+    //             password: form.password
+    //         });
 
-            // ✅ successful dummy login → Home page
-            navigate("/home");
-        }, 700);
-    };
+    //         console.log("LOGIN SUCCESS:", response.data);
+
+    //         // optional: store session
+    //         localStorage.setItem("empData", JSON.stringify(response.data));
+
+    //         navigate("/home");
+
+    //     } catch (error) {
+    //         console.error("LOGIN ERROR:", error);
+
+    //         if (error.response) {
+    //             alert(error.response.data.error || "Invalid credentials");
+    //         } else {
+    //             alert("Backend server not reachable");
+    //         }
+
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };/
+
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.ein || !form.password) return;
+
+    setLoading(true);
+
+    try {
+        const publicKey = await fetchPublicKey();
+
+        const rawPayload =
+            `email=${form.ein}&password=${form.password}`;
+
+        const encryptedData = encryptPayload(publicKey, rawPayload);
+
+        const response = await axios.post("/api/emp/auth/login-encrypted", {
+            encryptedData: encryptedData
+        });
+
+        console.log("LOGIN SUCCESS:", response.data);
+
+        localStorage.setItem("token", response.data.token);
+
+        navigate("/home");
+
+    } catch (error) {
+        console.error("LOGIN ERROR:", error);
+
+        if (error.response) {
+            alert(error.response.data.error || "Invalid credentials");
+        } else {
+            alert("Server not reachable");
+        }
+
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     const disabled = !form.ein.trim() || !form.password.trim() || loading;
 
     return (
         <div className="cm-login-root">
             <div className="cm-login-shell">
-                {/* LEFT PANEL */}
+
                 <div className="cm-login-left">
                     <div className="cm-login-left-inner">
                         <div className="cm-login-left-top">
@@ -50,7 +118,6 @@ const LoginPage = () => {
                             <span className="cm-login-portal-label">CMRN PORTAL</span>
                         </div>
 
-                        {/* Big application name */}
                         <div className="cm-login-hero-text">
                             <h1 className="cm-login-app-title">
                                 CENTRALIZED
@@ -60,7 +127,7 @@ const LoginPage = () => {
                                 REFERENCE NUMBER
                             </h1>
                             <p className="cm-login-app-subtitle">
-                                A unified portal for memorandum workflows &amp; approvals.
+                                A unified portal for memorandum workflows & approvals.
                             </p>
                         </div>
 
@@ -74,7 +141,6 @@ const LoginPage = () => {
                     </div>
                 </div>
 
-                {/* RIGHT PANEL – login form */}
                 <main className="cm-login-right">
                     <div className="cm-login-form-wrapper">
                         <header className="cm-login-header">
@@ -96,11 +162,8 @@ const LoginPage = () => {
                                         placeholder="Enter your EIN"
                                         value={form.ein}
                                         onChange={handleChange}
-                                        autoComplete="username"
                                     />
-                                    <span className="cm-login-input-icon" aria-hidden="true">
-                                        👤
-                                    </span>
+                                    <span className="cm-login-input-icon">👤</span>
                                 </div>
                             </div>
 
@@ -114,14 +177,10 @@ const LoginPage = () => {
                                         placeholder="Enter your password"
                                         value={form.password}
                                         onChange={handleChange}
-                                        autoComplete="current-password"
                                     />
-                                    <span className="cm-login-input-icon" aria-hidden="true">
-                                        🔒
-                                    </span>
+                                    <span className="cm-login-input-icon">🔒</span>
                                 </div>
                             </div>
-
 
                             <button
                                 type="submit"

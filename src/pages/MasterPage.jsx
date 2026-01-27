@@ -3,10 +3,16 @@ import React, { useState, useMemo, useEffect } from "react";
 import MainLayout from "../components/MainLayout";
 import "../styles/master.css";
 import axios from "axios";
+import api from "../api";
+import { getLoggedInUser } from "../utils/auth";
+
 
 // NOTE: Agar tumhara context-path /memorandum hai to yeh sahi hai.
 // Agar context-path nahi hai to isko "http://localhost:8077/api/committees" kar dena.
-const API_BASE_URL = "http://localhost:8077/api/committees";
+const API_BASE_URL = "http://localhost:8011/api/committees";
+const DEPARTMENT_API_BASE_URL = "http://localhost:8011/api/departments";
+
+
 
 // ----- helpers -----
 const EMPTY_COMMITTEE = {
@@ -346,20 +352,8 @@ const MastersPage = () => {
     const [committees, setCommittees] = useState([]);
 
     // Departments abhi bhi dummy
-    const [departments, setDepartments] = useState([
-        {
-            id: 1,
-            departmentCode: "CORP",
-            departmentName: "Corporate Banking",
-            status: "Active",
-        },
-        {
-            id: 2,
-            departmentCode: "ITD",
-            departmentName: "Information Technology",
-            status: "Active",
-        },
-    ]);
+    const [departments, setDepartments] = useState([]);
+
 
     const [committeeFilters, setCommitteeFilters] = useState({
         code: "",
@@ -383,6 +377,9 @@ const MastersPage = () => {
 
     const [loadingCommittees, setLoadingCommittees] = useState(false);
     const [committeeError, setCommitteeError] = useState("");
+    const [loadingDepartments, setLoadingDepartments] = useState(false);
+    const [departmentError, setDepartmentError] = useState("");
+
 
     // ---- API: fetch committees from /criteria/list ----
     const fetchCommittees = async (applyFilters = false) => {
@@ -424,13 +421,14 @@ const MastersPage = () => {
             const list = response.data || [];
 
             // Map backend DTO -> UI row
-            const mapped = list.map((item) => ({
+            const mapped = list.map(item => ({
                 id: item.committeeId,
-                committeeCode: item.committeeCode || "", // if not present, will be ""
+                committeeCode: item.committeeCode || "",
                 committeeName: item.committeeName || "",
                 description: item.description || "",
-                status: item.isActive === false ? "Inactive" : "Active",
+                status: item.isActive ? "Active" : "Inactive",
             }));
+
 
             setCommittees(mapped);
         } catch (err) {
@@ -440,11 +438,54 @@ const MastersPage = () => {
             setLoadingCommittees(false);
         }
     };
+    const fetchDepartments = async (applyFilters = false) => {
+        try {
+            setLoadingDepartments(true);
+            setDepartmentError("");
+
+            let payload = {};
+
+            if (applyFilters) {
+                if (departmentFilters.name.trim()) {
+                    payload.departmentName = departmentFilters.name.trim();
+                }
+                if (departmentFilters.status !== "ALL") {
+                    payload.status = departmentFilters.status;
+                }
+            }
+
+            const response = await axios.post(
+                `${DEPARTMENT_API_BASE_URL}/criteria/list`,
+                payload
+            );
+
+            const list = response.data || [];
+
+            const mapped = list.map(item => ({
+                id: item.departmentId,
+                departmentCode: item.departmentCode || "",
+                departmentName: item.departmentName || "",
+                status: item.isActive ? "Active" : "Inactive"
+            }));
+
+            setDepartments(mapped);
+
+        } catch (err) {
+            console.error("Error fetching departments:", err);
+            setDepartmentError("Unable to load department list.");
+        } finally {
+            setLoadingDepartments(false);
+        }
+    };
 
     // initial load
+    // useEffect(() => {
+    //     fetchCommittees(false);
+    // }, []);
     useEffect(() => {
-        fetchCommittees(false);
-    }, []);
+        if (activeTab === "COMMITTEE") fetchCommittees(false);
+        if (activeTab === "DEPARTMENT") fetchDepartments(false);
+    }, [activeTab]);
 
     // filtered views
     const filteredCommittees = useMemo(() => {
@@ -522,9 +563,12 @@ const MastersPage = () => {
     // CREATE
     const handleCommitteeSave = async (form) => {
         try {
+            const user = getLoggedInUser();
             const payload = {
                 committeeName: form.committeeName,
-                createdBy: "E000000", // TODO: logged-in EIN
+                committeeCode: form.committeeCode,
+                description: form.description,
+                createdBy: user?.ein,
                 isActive: form.status !== "Inactive",
             };
 
@@ -544,8 +588,10 @@ const MastersPage = () => {
             const payload = {
                 committeeId: form.id,
                 committeeName: form.committeeName,
+                committeeCode: form.committeeCode,
+                description: form.description,
                 isActive: form.status !== "Inactive",
-                updatedBy: "E000000", // TODO: logged-in EIN
+                updatedBy: "E000000",
             };
 
             await axios.post(`${API_BASE_URL}/record/state`, payload);
@@ -564,9 +610,12 @@ const MastersPage = () => {
             const payload = {
                 committeeId: form.id,
                 committeeName: form.committeeName,
-                isActive: false,
-                updatedBy: "E000000", // TODO: logged-in EIN
+                committeeCode: form.committeeCode,
+                description: form.description,
+                isActive: form.status !== "Inactive",
+                updatedBy: "E000000",
             };
+
 
             await axios.post(`${API_BASE_URL}/record/state`, payload);
 
@@ -591,29 +640,68 @@ const MastersPage = () => {
         setSelectedDepartment(row);
         setShowDepartmentModal(true);
     };
+    const handleDepartmentSave = async (form) => {
+        try {
+            const user = getLoggedInUser();
+            const payload = {
+                departmentName: form.departmentName,
+                departmentCode: form.departmentCode,
+                createdBy: user?.ein,
+                isActive: form.status !== "Inactive"
+            };
 
-    const handleDepartmentSave = (form) => {
-        setDepartments((prev) => [
-            ...prev,
-            {
-                ...form,
-                id: Date.now(),
-            },
-        ]);
-        setShowDepartmentModal(false);
+
+            await axios.post(`${DEPARTMENT_API_BASE_URL}/record`, payload);
+
+            await fetchDepartments(true);
+            setShowDepartmentModal(false);
+
+        } catch (err) {
+            console.error("Error saving department:", err);
+            alert("Error saving department");
+        }
     };
 
-    const handleDepartmentUpdate = (form) => {
-        setDepartments((prev) =>
-            prev.map((d) => (d.id === form.id ? { ...d, ...form } : d)),
-        );
-        setShowDepartmentModal(false);
+    const handleDepartmentUpdate = async (form) => {
+        try {
+            const user = getLoggedInUser();
+            const payload = {
+                departmentName: form.departmentName,
+                departmentCode: form.departmentCode,
+                createdBy: user?.ein,
+                isActive: form.status !== "Inactive"
+            };
+
+
+            await axios.post(`${DEPARTMENT_API_BASE_URL}/record/state`, payload);
+
+            await fetchDepartments(true);
+            setShowDepartmentModal(false);
+
+        } catch (err) {
+            console.error("Error updating department:", err);
+            alert("Error updating department");
+        }
+    };
+    const handleDepartmentDelete = async (id) => {
+        try {
+            const payload = {
+                departmentId: id,
+                isActive: false,
+                updatedBy: "E000000"
+            };
+
+            await axios.post(`${DEPARTMENT_API_BASE_URL}/record/state`, payload);
+
+            await fetchDepartments(true);
+            setShowDepartmentModal(false);
+
+        } catch (err) {
+            console.error("Error deleting department:", err);
+            alert("Error deleting department");
+        }
     };
 
-    const handleDepartmentDelete = (id) => {
-        setDepartments((prev) => prev.filter((d) => d.id !== id));
-        setShowDepartmentModal(false);
-    };
 
     return (
         <MainLayout>
@@ -835,7 +923,9 @@ const MastersPage = () => {
                                         <button
                                             type="button"
                                             className="cm-master-btn cm-master-btn--secondary"
-                                            onClick={() => { }}
+                                            //onClick={() => { }}
+                                            onClick={() => fetchDepartments(true)}
+
                                         >
                                             Search
                                         </button>
