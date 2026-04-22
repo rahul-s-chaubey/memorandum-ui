@@ -1,151 +1,188 @@
 // src/pages/HomePage.jsx
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import MainLayout from "../components/MainLayout";
 import MemorandumModal from "../components/MemorandumModal";
 import "../styles/home.css";
 import api from "../api";
+import { getLoggedInUser } from "../utils/auth"; // ✅ ADDED
+
+const DOCUMENT_TABS = [
+  { key: "MEMORANDUM", label: "MEMORANDUM TO COMMITTEES" },
+  { key: "OFFICE_NOTE", label: "OFFICE NOTES" },
+  { key: "OFFICIAL_LETTER", label: "OFFICIAL LETTERS" },
+];
+
+const STATUS_TABS = ["ALL", "PENDING", "DRAFT", "APPROVED"];
 
 const HomePage = () => {
-
   const [memos, setMemos] = useState([]);
-  const [activeTab, setActiveTab] = useState("ALL");
+  const [activeDocTab, setActiveDocTab] = useState("MEMORANDUM");
+  const [activeStatusTab, setActiveStatusTab] = useState("ALL");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedMemo, setSelectedMemo] = useState(null);
 
+  const [isApprovalMode, setIsApprovalMode] = useState(false); // ✅ ADDED
+
+  const loggedUser = getLoggedInUser(); // ✅ ADDED
+
   const [filters, setFilters] = useState({
-    memorandumTo: "ALL",
     committee: "ALL",
-    department: "ALL",
     checker: "ALL",
-    status: "ALL",
     title: "",
     referenceNumber: "",
     dateFrom: "",
     dateTo: "",
   });
 
+  const getCheckerEin = (memo) => memo?.checkerEin || memo?.checkerEIN || "";
+
+  // ==========================================
+  // LOAD DOCUMENTS
+  // ==========================================
+  const loadMemos = async (nextFilters = filters) => {
+    try {
+      const safeFilters =
+        nextFilters && typeof nextFilters === "object" && "title" in nextFilters
+          ? nextFilters
+          : filters;
+
+      const payload = {
+        documentType: activeDocTab,
+      };
+
+      if (activeStatusTab !== "ALL") {
+        payload.status = activeStatusTab;
+      }
+
+      if (safeFilters.committee !== "ALL") {
+        payload.committeeName = safeFilters.committee;
+      }
+
+      if (safeFilters.checker !== "ALL") {
+        payload.checkerEin = safeFilters.checker;
+      }
+
+      if (safeFilters.title?.trim()) {
+        payload.title = safeFilters.title.trim();
+      }
+
+      if (safeFilters.referenceNumber?.trim()) {
+        payload.referenceNo = safeFilters.referenceNumber.trim();
+      }
+
+      if (safeFilters.dateFrom) {
+        if (activeDocTab === "MEMORANDUM") {
+          payload.dateOfMemorandum = safeFilters.dateFrom;
+        } else {
+          payload.dateOfDocument = safeFilters.dateFrom;
+        }
+      }
+
+      const res = await api.post("/api/memorandums/criteria/list", payload);
+      const sorted = (res.data || []).sort((a, b) => {
+        return (
+          new Date(b.createdOn || b.memorandumDate) -
+          new Date(a.createdOn || a.memorandumDate)
+        );
+      });
+
+      setMemos(sorted);
+    } catch (e) {
+      console.error("Load error:", e);
+      alert("Failed to load documents");
+    }
+  };
+
+  useEffect(() => {
+    resetFilters();
+  }, [activeDocTab]);
+
   useEffect(() => {
     loadMemos();
-  }, []);
+  }, [activeStatusTab]);
 
-  // =========================
-  // LOAD LIST
-  // =========================
-  const loadMemos = async () => {
-    try {
-      const token = localStorage.getItem("token");
-
-      const payload = {};
-
-      if (filters.memorandumTo !== "ALL")
-        payload.memorandumTo = filters.memorandumTo;
-
-      if (filters.committee !== "ALL")
-        payload.committeeName = filters.committee;
-
-      if (filters.department !== "ALL")
-        payload.departmentName = filters.department;
-
-
-      if (filters.checker !== "ALL")
-        payload.checkerEin = filters.checker;
-
-      if (filters.status !== "ALL")
-        payload.status = filters.status;
-
-      if (filters.title.trim() !== "")
-        payload.title = filters.title;
-
-      if (filters.referenceNumber.trim() !== "")
-        payload.referenceNo = filters.referenceNumber;
-
-      if (filters.dateFrom)
-        payload.dateOfMemorandum = filters.dateFrom;
-
-      console.log("SEARCH PAYLOAD:", payload);
-
-      const res = await api.post(
-        "/api/memorandums/criteria/list",
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      setMemos(res.data || []);
-    } catch (e) {
-      console.error("Search failed", e);
-      alert("Failed to load memorandum");
-    }
-  };
-
-
-  // =========================
-  // VIEW DETAIL
-  // =========================
-  const openMemo = async (id) => {
-    try {
-      const token = localStorage.getItem("token");
-
-      const res = await api.post(
-        "/api/memorandums/criteria/detail",
-        { id: id },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      setSelectedMemo(res.data);
-      setIsModalOpen(true);
-
-    } catch (e) {
-      console.error("VIEW ERROR:", e.response?.data || e.message);
-      alert("Failed to load memorandum");
-    }
-  };
-
-  // =========================
-  // UI HELPERS
-  // =========================
+  // ==========================================
+  // FILTER HANDLERS
+  // ==========================================
   const updateFilter = (field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
   };
 
   const resetFilters = () => {
-    setFilters({
-      memorandumTo: "ALL",
+    const clearedFilters = {
       committee: "ALL",
       checker: "ALL",
-      status: "ALL",
       title: "",
       referenceNumber: "",
       dateFrom: "",
       dateTo: "",
-    });
-    setTimeout(loadMemos, 0);
+    };
+    setFilters(clearedFilters);
+    setTimeout(() => loadMemos(clearedFilters), 0);
   };
 
-  const filteredMemos = useMemo(() => {
-    return memos.filter((memo) => {
-      const status = (memo.status || "").toLowerCase();
-      if (activeTab === "PENDING" && !status.includes("pending")) return false;
-      if (activeTab === "DRAFT" && !status.includes("draft")) return false;
-      return true;
-    });
-  }, [memos, activeTab]);
+  // ==========================================
+  // VIEW DETAIL
+  // ==========================================
+  const openMemo = async (id) => {
+    try {
+      const res = await api.post("/api/memorandums/criteria/detail", {
+        id,
+        documentType: activeDocTab,
+      });
+
+      setSelectedMemo({
+        ...res.data,
+        documentType: activeDocTab,
+      });
+
+      setIsApprovalMode(false); // ✅ ensure view mode
+      setIsModalOpen(true);
+    } catch (e) {
+      alert("Failed to load details");
+    }
+  };
+
+  // ==========================================
+  // APPROVAL MODE (CHECKER)
+  // ==========================================
+  const openForApproval = async (id) => {
+    try {
+      const res = await api.post("/api/memorandums/criteria/detail", {
+        id,
+        documentType: "MEMORANDUM",
+      });
+
+      setSelectedMemo({
+        ...res.data,
+        documentType: "MEMORANDUM",
+      });
+
+      setIsApprovalMode(true); // ✅ IMPORTANT
+      setIsModalOpen(true);
+    } catch (e) {
+      alert("Failed to load memorandum");
+    }
+  };
+
+  // ==========================================
+  // DATE FORMAT HELPER
+  // ==========================================
+  const getDateValue = (memo) => {
+    if (!memo) return "";
+    return memo.memorandumDate || memo.dateOfDocument || "";
+  };
 
   return (
     <MainLayout>
-
-      {/* FILTER CARD */}
+      {/* FILTER */}
       <section className="cm-home-panel cm-filter-card">
-
         <div className="cm-filter-header">
           <div>
-            <h3 className="cm-filter-title">Filter Memorandums</h3>
+            <h3 className="cm-filter-title">Filter DOCUMENTS</h3>
             <p className="cm-filter-subtitle">
-              Narrow down by recipient, committee, dates, status and more.
+              Narrow down by committee, title, reference and date.
             </p>
           </div>
 
@@ -155,76 +192,48 @@ const HomePage = () => {
         </div>
 
         <div className="cm-filter-grid">
-
-          <div className="cm-filter-field">
-            <label>Memorandum To</label>
-            <select value={filters.memorandumTo}
-              onChange={(e) => updateFilter("memorandumTo", e.target.value)}>
-              <option value="ALL">All</option>
-              {[...new Set(memos.map(m => m.memorandumTo))].map(v =>
-                <option key={v}>{v}</option>
-              )}
-            </select>
-          </div>
-
           <div className="cm-filter-field">
             <label>Committee</label>
-            <select value={filters.committee}
-              onChange={(e) => updateFilter("committee", e.target.value)}>
-              <option value="ALL">All</option>
-              {[...new Set(memos.map(m => m.committeeName))].map(v =>
-                <option key={v}>{v}</option>
-              )}
-            </select>
-          </div>
-
-          <div className="cm-filter-field">
-            <label>Department</label>
-            <select value={filters.department || "ALL"}
-              onChange={(e) => updateFilter("department", e.target.value)}>
-              <option value="ALL">All</option>
-              {[...new Set(memos.map(m => m.departmentName))].map(v =>
-                <option key={v}>{v}</option>
-              )}
-            </select>
-          </div>
-
-
-          <div className="cm-filter-field">
-            <label>Checker</label>
             <select
-              value={filters.checker}
-              onChange={(e) => updateFilter("checker", e.target.value)}
+              value={filters.committee}
+              onChange={(e) => updateFilter("committee", e.target.value)}
             >
               <option value="ALL">All</option>
-
-              {[...new Map(
-                memos.map(m => [m.checkerEIN, m.checkerName])
-              ).entries()].map(([ein, name]) => (
-                <option key={ein} value={ein}>
-                  {name}
-                </option>
-              ))}
-
+              {[...new Set(memos.map((m) => m.committeeName))]
+                .filter(Boolean)
+                .map((v) => (
+                  <option key={v}>{v}</option>
+                ))}
             </select>
           </div>
 
-
-          <div className="cm-filter-field">
-            <label>Status</label>
-            <select value={filters.status}
-              onChange={(e) => updateFilter("status", e.target.value)}>
-              <option value="ALL">All</option>
-              <option value="Pending">Pending</option>
-              <option value="Draft">Draft</option>
-            </select>
-          </div>
+          {activeDocTab === "MEMORANDUM" && (
+            <div className="cm-filter-field">
+              <label>Checker</label>
+              <select
+                value={filters.checker}
+                onChange={(e) => updateFilter("checker", e.target.value)}
+              >
+                <option value="ALL">All</option>
+                {[
+                  ...new Map(
+                    memos.map((m) => [getCheckerEin(m), m.checkerName]),
+                  ).entries(),
+                ]
+                  .filter(([ein]) => ein)
+                  .map(([ein, name]) => (
+                    <option key={ein} value={ein}>
+                      {name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+          )}
 
           <div className="cm-filter-field">
             <label>Title Contains</label>
             <input
               type="text"
-              placeholder="Search by title..."
               value={filters.title}
               onChange={(e) => updateFilter("title", e.target.value)}
             />
@@ -234,7 +243,6 @@ const HomePage = () => {
             <label>Reference No Contains</label>
             <input
               type="text"
-              placeholder="Search by reference no..."
               value={filters.referenceNumber}
               onChange={(e) => updateFilter("referenceNumber", e.target.value)}
             />
@@ -242,39 +250,43 @@ const HomePage = () => {
 
           <div className="cm-filter-field">
             <label>Date From</label>
-            <input type="date"
+            <input
+              type="date"
               value={filters.dateFrom}
-              onChange={(e) => updateFilter("dateFrom", e.target.value)} />
+              onChange={(e) => updateFilter("dateFrom", e.target.value)}
+            />
           </div>
-
-          <div className="cm-filter-field">
-            <label>Date To</label>
-            <input type="date"
-              value={filters.dateTo}
-              onChange={(e) => updateFilter("dateTo", e.target.value)} />
-          </div>
-
         </div>
 
-        <div style={{ textAlign: "right", marginTop: "10px" }}>
-          <button className="cm-filter-btn" onClick={loadMemos}>
+        <div style={{ textAlign: "right", marginTop: "12px" }}>
+          <button className="cm-filter-btn" onClick={() => loadMemos()}>
             Search
           </button>
         </div>
-
       </section>
 
       {/* TABLE */}
       <section className="cm-home-panel cm-memo-table-card">
-
         <div className="cm-memo-table-header">
-          <div className="cm-memo-table-title">Memorandum List</div>
+          <div className="cm-memo-tabs">
+            {DOCUMENT_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                className={`cm-memo-tab ${activeDocTab === tab.key ? "cm-memo-tab--active" : ""}`}
+                onClick={() => setActiveDocTab(tab.key)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
           <div className="cm-memo-tabs">
-            {["ALL", "PENDING", "DRAFT"].map(tab => (
-              <button key={tab}
-                className={`cm-memo-tab ${activeTab === tab ? "cm-memo-tab--active" : ""}`}
-                onClick={() => setActiveTab(tab)}>
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab}
+                className={`cm-memo-tab ${activeStatusTab === tab ? "cm-memo-tab--active" : ""}`}
+                onClick={() => setActiveStatusTab(tab)}
+              >
                 {tab}
               </button>
             ))}
@@ -285,12 +297,11 @@ const HomePage = () => {
           <table className="cm-memo-table">
             <thead>
               <tr>
-                <th>Memorandum To</th>
                 <th>Title</th>
-                <th>Committee</th>
-                <th>Department</th>
+                {activeDocTab === "MEMORANDUM" && <th>Committee</th>}
+                {activeDocTab === "OFFICIAL_LETTER" && <th>Letter To</th>}
                 <th>Date</th>
-                <th>Checker</th>
+                {activeDocTab === "MEMORANDUM" && <th>Checker</th>}
                 <th>Reference</th>
                 <th>Status</th>
                 <th>Action</th>
@@ -298,43 +309,75 @@ const HomePage = () => {
             </thead>
 
             <tbody>
-              {filteredMemos.length === 0 ? (
+              {memos.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="cm-memo-empty-row">No records</td>
-                </tr>
-              ) : filteredMemos.map(memo => (
-                <tr key={memo.memorandumId}>
-                  <td>{memo.memorandumTo}</td>
-                  <td>{memo.title}</td>
-                  <td>{memo.committeeName}</td>
-                  <td>{memo.departmentName}</td>
-                  <td>{memo.memorandumDate}</td>
-                  <td>{memo.checkerName}</td>
-                  <td>{memo.referenceNo}</td>
-                  <td>{memo.status}</td>
-                  <td>
-                    <button
-                      className="cm-memo-table-btn"
-                      onClick={() => openMemo(memo.memorandumId)}
-                    >
-                      View
-                    </button>
+                  <td colSpan="8" className="cm-memo-empty-row">
+                    No records
                   </td>
                 </tr>
-              ))}
-            </tbody>
+              ) : (
+                memos.map((memo) => (
+                  <tr key={memo.memorandumId}>
+                    <td>{memo.title}</td>
 
+                    {activeDocTab === "MEMORANDUM" && (
+                      <td>{memo.committeeName}</td>
+                    )}
+
+                    {activeDocTab === "OFFICIAL_LETTER" && (
+                      <td>{memo.receiptName}</td>
+                    )}
+
+                    <td>{getDateValue(memo)}</td>
+
+                    {activeDocTab === "MEMORANDUM" && (
+                      <td>{memo.checkerName}</td>
+                    )}
+
+                    <td>{memo.referenceNo}</td>
+                    <td>{memo.status}</td>
+
+                    {/* ✅ UPDATED ACTION */}
+                    <td>
+                      {activeDocTab === "MEMORANDUM" &&
+                      memo.status === "PENDING" &&
+                      String(getCheckerEin(memo)) ===
+                        String(loggedUser?.ein) ? (
+                        <button
+                          className="cm-memo-table-btn"
+                          onClick={() => openForApproval(memo.memorandumId)}
+                        >
+                          Approve
+                        </button>
+                      ) : (
+                        <button
+                          className="cm-memo-table-btn"
+                          onClick={() => openMemo(memo.memorandumId)}
+                        >
+                          View
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
           </table>
         </div>
       </section>
 
+      {/* MODAL */}
       <MemorandumModal
         isOpen={isModalOpen}
+        mode={isApprovalMode ? "APPROVAL" : "VIEW"}
         initialData={selectedMemo}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setIsApprovalMode(false);
+        }}
       />
-
     </MainLayout>
   );
 };
+
 export default HomePage;

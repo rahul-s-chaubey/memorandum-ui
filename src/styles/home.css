@@ -138,9 +138,9 @@
 
 /* ========= FILTER CARD (CARD 1) ========= */
 
-.cm-filter-card {
+/* .cm-filter-card { */
     /* uses .cm-home-panel base */
-}
+/* } */
 
 .cm-filter-header {
     display: flex;
@@ -381,9 +381,9 @@
 
 /* ========= TABLE CARD (CARD 2) ========= */
 
-.cm-memo-table-card {
+/* .cm-memo-table-card { */
     /* uses .cm-home-panel base */
-}
+/* } */
 
 .cm-memo-table-header {
     display: flex;
@@ -586,4 +586,13 @@
     opacity: 0;
     overflow: hidden;
     transition: max-height 240ms ease, opacity 200ms ease;
+}
+
+.cm-filter-input {
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+  width: 100%;
 }

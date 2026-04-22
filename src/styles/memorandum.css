@@ -26,11 +26,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 900;
-    /* FAB se thoda kam, lekin page se upar */
+    z-index: 1000;
 }
 
 .cm-memo-modal-shell {
+    position: relative;
+    z-index: 1001;
     background: #ffffff;
     border-radius: 22px;
     box-shadow:
@@ -255,8 +256,8 @@
 .cm-memo-docked {
     position: fixed;
     bottom: 18px;
-    /* left inline style se aa raha hai */
-    z-index: 950;
+    right: 24px;
+    z-index: 999;
     background: #111827;
     color: #f9fafb;
     padding: 6px 14px;
@@ -265,7 +266,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    cursor: grab;
+    cursor: pointer;
     user-select: none;
 }
 
@@ -281,4 +282,58 @@
 .cm-memo-docked-hint {
     font-size: 0.7rem;
     color: #9ca3af;
+}
+
+/* ================= BUTTON STYLE (BANK UI) ================= */
+
+.cm-memo-btn {
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 600;
+  font-size: 13px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* PRIMARY RED (LIKE SEARCH BUTTON) */
+.cm-memo-btn--primary {
+  background: #e11d2e;
+  color: #fff;
+}
+
+.cm-memo-btn--primary:hover {
+  background: #c41424;
+}
+
+/* SECONDARY LIGHT */
+.cm-memo-btn--secondary {
+  background: #f1f1f1;
+  color: #333;
+}
+
+/* GHOST */
+.cm-memo-btn--ghost {
+  background: transparent;
+  color: #666;
+}
+
+/* FOOTER ALIGNMENT */
+.cm-memo-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+}
+
+/* ================= APPROVAL FIELD ================= */
+
+.cm-memo-modal-field textarea {
+  min-height: 70px;
+}
+
+/* Disabled button look */
+.cm-memo-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

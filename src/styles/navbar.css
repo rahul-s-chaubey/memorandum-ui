@@ -4,7 +4,103 @@
     position: fixed;
     top: 10px;
     right: 32px;
-    z-index: 999;
+    z-index: 10;
+}
+
+.cm-header-profile-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.cm-header-profile {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 12px;
+    transition: opacity 160ms ease-out;
+}
+
+.cm-header-avatar {
+    position: relative;
+    z-index: 10;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--cm-red-dark, #500b28);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.35);
+    transition:
+        background-color 160ms ease-out,
+        transform 160ms ease-out,
+        box-shadow 160ms ease-out;
+}
+
+.cm-header-avatar:hover {
+    background: var(--cm-red, #e21c34);
+    transform: translateY(-1px);
+    box-shadow: 0 20px 46px rgba(15, 23, 42, 0.4);
+    cursor: pointer;
+}
+
+.cm-header-username {
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    white-space: nowrap;
+}
+
+.cm-header-profile:hover {
+    opacity: 0.85;
+    cursor: pointer;
+}
+
+.cm-profile-dialog-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+}
+
+.cm-profile-dialog {
+    position: relative;
+    z-index: 1101;
+    width: 340px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.cm-profile-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.cm-profile-header button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.cm-profile-body div {
+    margin: 6px 0;
+    font-size: 14px;
 }
 
 /* Fan-out container anchored on main FAB center */
